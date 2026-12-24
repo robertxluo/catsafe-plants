@@ -107,6 +107,10 @@ Examples:
 ---
 
 ## Workflow
+For features and fixes, use the local [feature skill](.codex/skills/feature/SKILL.md)
+and the project rules in [AI interaction](context/ai-interaction.md).
+Respect the requested stopping point and all decision gates below.
+
 ### Phase 1: Discovery
 Use when requirements are unclear.
 
