@@ -115,7 +115,7 @@ async function run() {
   try {
     printStep(`Navigating to home: ${baseUrl}`);
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
-    await expectVisible(page.getByText(/keep your cat safe/i), 'home hero heading');
+    await expectVisible(page.getByRole('heading', { name: /is this plant safe for your cat/i }), 'home hero heading');
 
     const searchInput = page.getByRole('combobox', { name: /search plants by name/i });
     await expectVisible(searchInput, 'home search input');
@@ -124,7 +124,7 @@ async function run() {
     const searchableQuery = await findHomeQueryWithResults(page, searchInput);
     await searchInput.fill('zzzxqvnotplant987');
     await page.waitForTimeout(600);
-    await expectVisible(page.getByText(/no plants found matching/i), 'home empty-state message');
+    await expectVisible(page.getByText(/no plants found/i), 'home empty-state message');
 
     printStep('Checking home happy-path detail navigation');
     await openFirstHomeSearchResult(page, searchInput, searchableQuery);

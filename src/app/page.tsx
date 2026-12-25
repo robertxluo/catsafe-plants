@@ -9,7 +9,8 @@ export default function Home() {
 
   function navigateToPlant(id: string) {
     router.push(buildPlantDetailHref(id, '/'));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // A smooth scroll can stop mid-animation when WebKit swaps routes.
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   return <HomeView onSelectPlant={navigateToPlant} />;
