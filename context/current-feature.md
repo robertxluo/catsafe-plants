@@ -4,9 +4,27 @@
 
 <!-- Not Started | In Progress | Complete -->
 
+Not Started
+
 ## Goals
 
 <!-- Add goals for the next feature here -->
+
+## Acceptance Criteria
+
+<!-- Add independently testable criteria for the next feature here -->
+
+## Plan
+
+<!-- Link the implementation steps to the acceptance criteria -->
+
+## Verification
+
+- [ ] Run npm run lint
+- [ ] Run npm run test:run
+- [ ] Run npm run build
+- [ ] Run git diff --check and inspect new files
+- [ ] Verify affected flows and relevant failure cases
 
 ## Notes
 
@@ -22,3 +40,4 @@
 - `2026-03-17` - Expanded the catalog and browsing polish: removed the outdated unit-test suite, added more non-toxic and mildly toxic flowers to the seed catalog, improved sorting, and added directory scroll-to-top behavior plus loading skeletons.
 - `2026-03-18` - Shipped a broad UI/content polish pass: refreshed homepage, detail, and directory layouts; improved wording and safety presentation; added a reusable `SiteFooter` with plant-request CTA; added touch gestures for the gallery; added Amazon affiliate purchase links; improved loading/navigation feedback; optimized data/image loading with caching; integrated `useDeferredValue` for search responsiveness; and filled safe-alternative coverage across the plant catalog.
 - `2026-03-23 to 2026-03-24` - Finalized the latest directory improvements: added a sticky search bar, mobile filter refinement tags with a clear action, iOS/mobile scroll fixes, and migrated the plants directory to server-side rendering with a dedicated loading UI.
+- `2026-12-24` - Integrated `feature/landing-page-redesign` (`0b69ade`) into main. Added the Cat Scout homepage, compact search, mobile keyboard and rotation handling, scroll restoration and detail navigation fixes. Node 24 lint, 12 unit tests, production build, diff checks and Chromium/WebKit fixture checks passed. The owner confirmed the physical iPhone walkthrough.
