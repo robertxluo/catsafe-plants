@@ -9,13 +9,25 @@ vi.mock('./supabase/plants', () => ({
 }));
 
 const key = 'catsafe-plants-data';
-const catalog = plants.slice(0, 2);
+const catalog = plants.slice(0, 2).map((plant, index) => ({ ...plant, id: 'fixture-' + index }));
 
 describe('plant catalog recovery', () => {
   beforeEach(() => {
     vi.resetModules();
     fetchPlants.mockReset();
     localStorage.clear();
+  });
+
+  it('uses curated photos immediately on a cached visit before the refresh settles', async () => {
+    const old = 'https://upload.wikimedia.org/wikipedia/commons/retired.jpg';
+    const record = { ...plants[0], id: 'peruvian-lily', primary_image_url: old, photo_urls: [old] };
+    localStorage.setItem(key, JSON.stringify({ timestamp: Date.now(), plants: [record] }));
+    fetchPlants.mockResolvedValueOnce(catalog);
+    const { loadPlants } = await import('./load-plants');
+    const [cached] = await loadPlants(record.id);
+    expect(cached.primary_image_url).toMatch(/^\/plant-photos\/peruvian-lily\//);
+    expect(cached.photo_urls).toHaveLength(3);
+    expect(cached.citations).toEqual(record.citations);
   });
 
   it('waits for current data when a previous visit cached an empty catalog', async () => {
@@ -96,5 +108,49 @@ describe('profile lookup with a populated cache', () => {
     expect(result).toEqual(catalog);
     expect(result.some((plant) => plant.id === 'not-a-real-id')).toBe(false);
     expect(fetchPlants).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('background catalog refresh', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    fetchPlants.mockReset();
+    localStorage.setItem(key, JSON.stringify({ timestamp: Date.now(), plants: catalog }));
+  });
+
+  it('cancels a pending refresh on page exit and preserves cached data', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      fetchPlants.mockImplementationOnce((signal: AbortSignal) => new Promise((_, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason));
+      }));
+      const { loadPlants } = await import('./load-plants');
+      expect(await loadPlants()).toEqual(catalog);
+      const signal = fetchPlants.mock.calls[0][0];
+      window.dispatchEvent(new Event('pagehide'));
+      expect(signal.aborted).toBe(true);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(log).not.toHaveBeenCalled();
+      expect(JSON.parse(localStorage.getItem(key)!).plants).toEqual(catalog);
+      fetchPlants.mockResolvedValueOnce(plants);
+      expect(await loadPlants('uncached')).toEqual(plants);
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it('reports a genuine background failure while keeping the cache usable', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      fetchPlants.mockRejectedValueOnce(new Error('Offline'));
+      const { loadPlants } = await import('./load-plants');
+      expect(await loadPlants()).toEqual(catalog);
+      await vi.waitFor(() => expect(log).toHaveBeenCalledWith(expect.objectContaining({
+        message: expect.stringContaining('Unable to load plant data'),
+      })));
+      expect(await loadPlants()).toEqual(catalog);
+    } finally {
+      log.mockRestore();
+    }
   });
 });

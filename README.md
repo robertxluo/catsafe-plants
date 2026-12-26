@@ -33,6 +33,14 @@ Cat Scout helps cat owners quickly verify whether common houseplants are safe fo
 - `npm run audit:citations` -> verify citation completeness + URL health
 - `npm run smoke:deploy -- --base-url=<url>` -> browser smoke check for deploy URLs
 
+## Curated plant photos
+
+The app serves 172 photos from `public/plant-photos` for all 58 current plant IDs. The order in `src/lib/plant-photos.json` controls the gallery and the first file is the primary. Both fresh Supabase records and existing browser caches use the same mapping. Unlisted plants can use other catalog sources or the built-in placeholder. The app skips Wikimedia image URLs.
+
+To change a gallery, update its local files, the ordered list and the corresponding section of [Photo credits](public/plant-photos/credits.html). Preserve the source, author, license and any required notices. The six GNU FDL photographs are byte copies of the curated JPEGs. Other photos use WebP. The same third photo appeared under both Baby Rubber Plant and Emerald Ripple Peperomia, so each uses its two distinct photos.
+
+Run `npm run test:run` and check the profile with an existing cache and in a fresh browser. No storage service, import job or database update is needed.
+
 ## Netlify Deployment Setup (SSR/Hybrid)
 1. Connect repository to Netlify.
 2. Verify build settings in the Netlify dashboard:

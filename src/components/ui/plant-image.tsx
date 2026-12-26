@@ -20,7 +20,6 @@ interface PlantImageProps {
   fetchPriority?: 'high' | 'low' | 'auto';
   sizes?: string;
   priority?: boolean;
-  unoptimized?: boolean;
 }
 
 export function PlantImage({
@@ -37,7 +36,6 @@ export function PlantImage({
   fetchPriority,
   sizes,
   priority,
-  unoptimized = false,
 }: PlantImageProps) {
   const [failed, setFailed] = useState(false);
   const color = getStatusColor(status);
@@ -68,7 +66,6 @@ export function PlantImage({
           fetchPriority={fetchPriority}
           sizes={sizes}
           priority={priority}
-          unoptimized={unoptimized}
           onError={() => setFailed(true)}
         />
       )}

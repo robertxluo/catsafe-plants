@@ -61,31 +61,20 @@ async function expectVisible(locator, description) {
 }
 
 async function findHomeQueryWithResults(page, searchInput) {
-  const candidateQueries = ['lily', 'fern', 'palm', 'rose', 'plant'];
-
-  for (const query of candidateQueries) {
-    await searchInput.fill(query);
-    await page.waitForTimeout(450);
-    const firstOptionButton = page.locator('[role="option"] button').first();
-    if ((await firstOptionButton.count()) > 0) {
-      return query;
-    }
-  }
-
-  throw new Error('Unable to find any home search query with visible results.');
+  await searchInput.click();
+  await expectVisible(page.getByText('Quick suggestions'), 'home quick suggestions');
+  const suggestion = page.getByRole('option').filter({ hasNotText: /evidence incomplete/i }).first();
+  await expectVisible(suggestion, 'plant suggestion with evidence');
+  return (await suggestion.innerText()).split('\n')[0].trim();
 }
 
-async function openFirstHomeSearchResult(page, searchInput, query) {
+async function openHomeSearchResult(page, searchInput, query) {
   await searchInput.fill(query);
-  await page.waitForTimeout(450);
-  const firstOptionButton = page.locator('[role="option"] button').first();
-  if ((await firstOptionButton.count()) === 0) {
-    throw new Error(`Unable to open a home search result for query "${query}".`);
-  }
-
-  await firstOptionButton.click();
+  const result = page.getByRole('option').filter({ has: page.getByText(query, { exact: true }) }).first();
+  await expectVisible(result, 'matching plant suggestion');
+  await result.getByRole('button').click();
   await page.waitForURL(/\/plants\/[^/?#]+/, { timeout: 10000 });
-  await page.waitForLoadState('networkidle');
+  await expectVisible(page.locator('main h1'), 'plant profile heading');
 }
 
 async function run() {
@@ -123,11 +112,10 @@ async function run() {
     printStep('Checking home empty-state search');
     const searchableQuery = await findHomeQueryWithResults(page, searchInput);
     await searchInput.fill('zzzxqvnotplant987');
-    await page.waitForTimeout(600);
     await expectVisible(page.getByText(/no plants found/i), 'home empty-state message');
 
     printStep('Checking home happy-path detail navigation');
-    await openFirstHomeSearchResult(page, searchInput, searchableQuery);
+    await openHomeSearchResult(page, searchInput, searchableQuery);
     console.log(`[smoke] Opened detail from query "${searchableQuery}".`);
     await expectVisible(page.getByText(/^Evidence$/i), 'detail evidence section');
     await expectVisible(page.getByRole('link', { name: /open source/i }), 'detail source link');
@@ -136,21 +124,21 @@ async function run() {
     await page.goto(buildUrl(baseUrl, '/plants'), { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('h1:has-text("Plant Directory")', { timeout: 45000 });
     await page.getByRole('button', { name: /^toxic only$/i }).click();
-    await page.waitForTimeout(300);
-    const firstToxicResult = page.locator('button[aria-label^="Open details for "]').first();
+    await page.waitForURL(/[?&]safety=toxic_only(&|$)/);
+    const firstToxicResult = page.getByRole('button', { name: /^Open details for .+, (mildly|highly) toxic$/i }).first();
     await expectVisible(firstToxicResult, 'toxic directory result');
     await firstToxicResult.click();
     await expectVisible(page.getByRole('heading', { name: /safe alternatives/i }), 'safe alternatives section');
 
     printStep('Checking directory pagination');
     await page.goto(buildUrl(baseUrl, '/plants'), { waitUntil: 'domcontentloaded' });
-    const paginationTop = page.getByRole('navigation', { name: /pagination top/i });
-    await expectVisible(paginationTop, 'top pagination controls');
-    const nextButton = paginationTop.getByRole('button', { name: /^next$/i });
+    const paginationFooter = page.getByRole('navigation', { name: /pagination footer/i });
+    await expectVisible(paginationFooter, 'footer pagination controls');
+    const nextButton = paginationFooter.getByRole('button', { name: /^next$/i });
     assertCondition(await nextButton.isEnabled(), 'Expected pagination Next button to be enabled.');
     await nextButton.click();
     await page.waitForURL(/[\?&]page=2\b/, { timeout: 10000 });
-    await expectVisible(page.getByText(/viewing 2 of/i), 'page 2 indicator');
+    await expectVisible(page.getByText(/page 2 of/i), 'page 2 indicator');
 
     assertCondition(
       runtimeErrors.length === 0,

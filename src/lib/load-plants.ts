@@ -1,3 +1,4 @@
+import { withCatalogPhotos } from './plant-images';
 import type { Plant } from '@/src/lib/plants';
 import { loadPlantsFromSupabase, SUPABASE_CONFIG_ERROR } from '@/src/lib/supabase/plants';
 
@@ -15,7 +16,7 @@ function readCatalog(): Plant[] | null {
     if (!cached) return null;
     const { timestamp, plants } = JSON.parse(cached);
     if (Date.now() - timestamp < CACHE_TTL_MS && Array.isArray(plants) && plants.length > 0) {
-      return plants;
+      return plants.map(withCatalogPhotos);
     }
   } catch {
     // Storage can be unavailable or contain invalid data.
@@ -23,9 +24,10 @@ function readCatalog(): Plant[] | null {
   return null;
 }
 
-async function refreshCatalog(): Promise<Plant[]> {
+async function refreshCatalog(signal?: AbortSignal): Promise<Plant[]> {
   try {
-    const plants = await loadPlantsFromSupabase();
+    const plants = await loadPlantsFromSupabase(signal);
+    signal?.throwIfAborted();
     catalog = plants.length ? plants : null;
     if (typeof window !== 'undefined') {
       try {
@@ -54,8 +56,14 @@ export async function loadPlants(requiredId?: string): Promise<Plant[]> {
   }
 
   if (fromStorage && !inFlight) {
-    inFlight = refreshCatalog();
-    void inFlight.catch(console.error);
+    // An outgoing document no longer needs its speculative refresh.
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    window.addEventListener('pagehide', cancel, { once: true });
+    inFlight = refreshCatalog(controller.signal);
+    void inFlight.catch((error) => {
+      if (!controller.signal.aborted) console.error(error);
+    }).finally(() => window.removeEventListener('pagehide', cancel));
   }
   return catalog;
 }

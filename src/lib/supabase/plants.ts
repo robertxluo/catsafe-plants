@@ -1,3 +1,4 @@
+import { withCatalogPhotos } from '@/src/lib/plant-images';
 import type { FlowerColor, Plant, SafetyStatus } from '@/src/lib/plants';
 import { createClient } from '@/src/lib/supabase/client';
 
@@ -167,7 +168,7 @@ export function mapPlantRow(
   const normalizedSafetyStatus = normalizeSafetyStatus(row.safety_status);
   const safetyStatus = citations.length > 0 ? normalizedSafetyStatus : 'unknown';
 
-  return {
+  return withCatalogPhotos({
     id,
     common_name: commonName,
     scientific_name: scientificName,
@@ -180,23 +181,27 @@ export function mapPlantRow(
     toxic_parts: readOptionalString(row.toxic_parts),
     alternatives: alternativesByPlant.get(id) ?? [],
     citations,
-  };
+  });
 }
 
-export async function loadPlantsFromSupabase(): Promise<Plant[]> {
+export async function loadPlantsFromSupabase(signal?: AbortSignal): Promise<Plant[]> {
   ensurePublicSupabaseConfig();
 
   const supabase = createClient();
+  const queries = [
+    supabase.from('plants').select('*'),
+    supabase.from('citations').select('plant_id, source_name, source_url'),
+    supabase.from('alternatives').select('toxic_plant_id, safe_plant_id'),
+  ] as const;
+  if (signal) {
+    for (const query of queries) query.abortSignal(signal);
+  }
 
   const [
     { data: plantRows, error: plantsError },
     { data: citationRows, error: citationsError },
     { data: alternativesRows, error: alternativesError },
-  ] = await Promise.all([
-    supabase.from('plants').select('*'),
-    supabase.from('citations').select('plant_id, source_name, source_url'),
-    supabase.from('alternatives').select('toxic_plant_id, safe_plant_id'),
-  ]);
+  ] = await Promise.all(queries);
 
   if (plantsError || citationsError || alternativesError) {
     const firstError = plantsError ?? citationsError ?? alternativesError;

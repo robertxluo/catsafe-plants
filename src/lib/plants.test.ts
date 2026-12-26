@@ -3,6 +3,7 @@ import {
   getPlantById,
   getStatusLabel,
   getDisplaySafetyStatus,
+  getSafetyHeading,
   hasCitationEvidence,
   plants,
 } from "@/src/lib/plants";
@@ -74,5 +75,15 @@ describe("hasCitationEvidence", () => {
         citations: [{ source_name: "src", source_url: "https://example.com" }],
       })
     ).toBe(true);
+  });
+});
+
+describe("profile safety headings", () => {
+  it("reserves alerts for confirmed toxic profiles", () => {
+    expect(getSafetyHeading("highly_toxic")).toBe("Toxicity Alert");
+    expect(getSafetyHeading("mildly_toxic")).toBe("Toxicity Alert");
+    expect(getSafetyHeading("non_toxic")).toBe("Safety Notes");
+    expect(getSafetyHeading(getDisplaySafetyStatus({ safety_status: "highly_toxic", citations: [] })))
+      .toBe("Safety Unknown");
   });
 });

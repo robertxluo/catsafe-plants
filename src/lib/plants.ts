@@ -161,6 +161,12 @@ export function getDisplaySafetyStatus(plant: Pick<Plant, 'safety_status' | 'cit
   return hasCitationEvidence(plant) ? plant.safety_status : 'unknown';
 }
 
+export function getSafetyHeading(status: SafetyStatus): string {
+  if (status === 'non_toxic') return 'Safety Notes';
+  if (status === 'unknown') return 'Safety Unknown';
+  return 'Toxicity Alert';
+}
+
 export function getStatusLabel(status: SafetyStatus): string {
   switch (status) {
     case 'non_toxic':

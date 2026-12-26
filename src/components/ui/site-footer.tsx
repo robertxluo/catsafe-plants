@@ -25,6 +25,11 @@ export function SiteFooter() {
           <Image src="/icon.svg" alt="" width={14} height={14} className="size-6" aria-hidden="true" />
           For cat owners, by a cat lover.
         </p>
+        <div>
+          <a href="/plant-photos/credits.html" className="inline-flex min-h-11 items-center rounded-md text-sm text-moss underline underline-offset-4 hover:text-scout">
+            Photo credits
+          </a>
+        </div>
       </div>
     </footer>
   );

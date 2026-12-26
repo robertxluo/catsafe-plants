@@ -16,7 +16,7 @@ import {
   Stethoscope,
 } from 'lucide-react';
 import type { Plant, SafetyStatus } from '@/src/lib/plants';
-import { getDisplaySafetyStatus, getStatusColor, hasIncompleteEvidence } from '@/src/lib/plants';
+import { getDisplaySafetyStatus, getSafetyHeading, getStatusColor, hasIncompleteEvidence } from '@/src/lib/plants';
 import { loadPlants } from '@/src/lib/load-plants';
 import { PlantImage } from '@/src/components/ui/plant-image';
 import { SafetyBadge } from '@/src/components/ui/safety-badge';
@@ -454,7 +454,6 @@ export function DetailView({
                         className="h-full w-full"
                         imageClassName="h-full w-full object-cover transition-transform duration-200 motion-safe:group-hover:scale-[1.02]"
                         loading="lazy"
-                        unoptimized
                       />
                     </button>
                   ))}
@@ -487,7 +486,9 @@ export function DetailView({
                     <StatusIcon status={displaySafetyStatus} />
                   </div>
                   <div className="min-w-0">
-                    <p className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${alertColor.text} opacity-80`}>Toxicity Alert</p>
+                    <p className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${alertColor.text} opacity-80`}>
+                      {getSafetyHeading(displaySafetyStatus)}
+                    </p>
                     <p className={`mt-2 text-sm leading-relaxed ${alertColor.text}`}>
                       {displaySafetyStatus === 'non_toxic'
                         ? 'Considered non-toxic to cats, but supervision around new plants is still wise. Individual reactions can vary.'
