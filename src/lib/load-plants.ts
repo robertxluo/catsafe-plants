@@ -5,59 +5,57 @@ const LOAD_PLANTS_ERROR = 'Unable to load plant data. Please try again.';
 const CACHE_KEY = 'catsafe-plants-data';
 const CACHE_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
-let cachedPlantsPromise: Promise<Plant[]> | null = null;
+let catalog: Plant[] | null = null;
+let inFlight: Promise<Plant[]> | null = null;
 
-async function fetchAndCachePlants(): Promise<Plant[]> {
-  const plants = await loadPlantsFromSupabase();
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(
-        CACHE_KEY,
-        JSON.stringify({
-          timestamp: Date.now(),
-          plants,
-        })
-      );
-    } catch {
-      // Ignore storage errors (e.g. quota exceeded)
+function readCatalog(): Plant[] | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (!cached) return null;
+    const { timestamp, plants } = JSON.parse(cached);
+    if (Date.now() - timestamp < CACHE_TTL_MS && Array.isArray(plants) && plants.length > 0) {
+      return plants;
     }
+  } catch {
+    // Storage can be unavailable or contain invalid data.
   }
-  return plants;
+  return null;
 }
 
-export async function loadPlants(): Promise<Plant[]> {
-  if (cachedPlantsPromise) {
-    return cachedPlantsPromise;
+async function refreshCatalog(): Promise<Plant[]> {
+  try {
+    const plants = await loadPlantsFromSupabase();
+    catalog = plants.length ? plants : null;
+    if (typeof window !== 'undefined') {
+      try {
+        if (catalog) localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), plants }));
+        else localStorage.removeItem(CACHE_KEY);
+      } catch {
+        // A storage failure must not discard the network result.
+      }
+    }
+    return plants;
+  } catch (err) {
+    if (err instanceof Error && err.message === SUPABASE_CONFIG_ERROR) throw err;
+    throw new Error(LOAD_PLANTS_ERROR);
+  } finally {
+    inFlight = null;
+  }
+}
+
+export async function loadPlants(requiredId?: string): Promise<Plant[]> {
+  const fromStorage = catalog === null;
+  catalog ??= readCatalog();
+
+  // Only a current response can confirm that a requested profile is missing.
+  if (!catalog || (requiredId && !catalog.some((plant) => plant.id === requiredId))) {
+    return (inFlight ??= refreshCatalog());
   }
 
-  cachedPlantsPromise = (async () => {
-    try {
-      if (typeof window !== 'undefined') {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) {
-          try {
-            const parsed = JSON.parse(cached);
-            const isFresh = Date.now() - parsed.timestamp < CACHE_TTL_MS;
-            if (isFresh && Array.isArray(parsed.plants)) {
-              // Trigger a background refresh (stale-while-revalidate)
-              fetchAndCachePlants().catch(console.error);
-              return parsed.plants as Plant[];
-            }
-          } catch {
-            // Invalid JSON, fallback to fetch
-          }
-        }
-      }
-
-      return await fetchAndCachePlants();
-    } catch (err) {
-      cachedPlantsPromise = null;
-      if (err instanceof Error && err.message === SUPABASE_CONFIG_ERROR) {
-        throw err;
-      }
-      throw new Error(LOAD_PLANTS_ERROR);
-    }
-  })();
-
-  return cachedPlantsPromise;
+  if (fromStorage && !inFlight) {
+    inFlight = refreshCatalog();
+    void inFlight.catch(console.error);
+  }
+  return catalog;
 }

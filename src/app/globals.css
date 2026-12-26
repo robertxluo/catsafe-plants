@@ -1,20 +1,12 @@
 @import 'tailwindcss';
 
 @theme inline {
+  --color-scout: #193c31;
+  --color-paper: #faf9f3;
+  --color-moss: #496651;
   --font-sans: var(--font-dm-sans);
   --font-display: var(--font-display-serif);
   --font-mono: var(--font-geist-mono);
-}
-
-:root {
-  --catsafe-tone-bg: #f3f0e8;
-  --catsafe-tone-surface: rgba(255, 252, 247, 0.88);
-  --catsafe-tone-surface-strong: rgba(255, 252, 247, 0.96);
-  --catsafe-tone-mist: rgba(198, 222, 204, 0.65);
-  --catsafe-tone-ink: #203129;
-  --catsafe-tone-muted: #53645c;
-  --catsafe-tone-line: rgba(77, 97, 85, 0.16);
-  --catsafe-shadow: 0 24px 80px rgba(32, 49, 41, 0.08);
 }
 
 @keyframes fadeUp {
@@ -116,35 +108,61 @@
   animation: scaleIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.home-editorial-shell {
-  background-color: var(--catsafe-tone-bg);
-  color: var(--catsafe-tone-ink);
+.scout-page {
+  background: linear-gradient(#fff6e8, #faf9f3 34rem);
+  color: #193c31;
 }
 
-.botanical-page::before {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(77, 97, 85, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(77, 97, 85, 0.05) 1px, transparent 1px);
-  background-size: 34px 34px;
-  content: '';
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), transparent 90%);
-  pointer-events: none;
+.scout-link {
+  @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors hover:bg-scout hover:text-white sm:px-5 sm:text-base;
 }
 
-.botanical-card {
-  background: var(--catsafe-tone-surface);
-  border: 1px solid var(--catsafe-tone-line);
-  box-shadow: var(--catsafe-shadow);
-  backdrop-filter: blur(18px);
-}
-
+.botanical-card,
 .botanical-card-strong {
-  background: var(--catsafe-tone-surface-strong);
-  border: 1px solid rgba(77, 97, 85, 0.18);
-  box-shadow: var(--catsafe-shadow);
-  backdrop-filter: blur(24px);
+  background: rgb(255 255 255 / 92%);
+  border: 1px solid #193c311a;
+  box-shadow: 0 5px 18px #30301508;
+}
+
+@keyframes leafFlick {
+  40% { transform: rotate(-24deg) scale(1.08); }
+  70% { transform: rotate(8deg); }
+}
+
+@keyframes revealFilters {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(0); }
+}
+
+@keyframes scoutPop {
+  40% { scale: 1.045; }
+  75% { scale: 0.985; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scout-filters {
+    animation: revealFilters 160ms ease-out;
+  }
+
+  .scout-brand:is(:hover, :active) .scout-leaf,
+  button:focus-visible .scout-leaf {
+    transform-origin: 17px 10px;
+    animation: leafFlick 420ms ease-out;
+  }
+
+  .scout-page button[aria-pressed="true"] {
+    animation: scoutPop 240ms ease-out;
+  }
+
+  :is(button:enabled, a[href]):active {
+    scale: 0.97;
+  }
+}
+
+:is(button, a[href], [tabindex="0"]):focus-visible {
+  outline: 2px solid #193c31;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
 }
 
 .font-display {
@@ -157,33 +175,31 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up,
-  .animate-fade-up-soft,
-  .animate-float-bob,
-  .animate-slow-drift,
-  .animate-fade-up-stagger,
-  .animate-scale-in,
-  .animate-skeleton-shimmer {
-    animation: none;
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  :is(button, a):is(:hover, :active),
+  :is(button, a):hover :is(img, svg) {
+    scale: 1;
+    rotate: none;
   }
 }
 
 html {
-  background: var(--catsafe-tone-bg);
+  background: #faf9f3;
 }
 
 body {
   font-family: var(--font-dm-sans), 'Avenir Next', 'Segoe UI', sans-serif;
-  background:
-    radial-gradient(circle at top left, rgba(212, 229, 213, 0.8), transparent 28rem),
-    radial-gradient(circle at bottom right, rgba(232, 220, 198, 0.6), transparent 26rem),
-    var(--catsafe-tone-bg);
-  color: var(--catsafe-tone-ink);
+  color: #193c31;
 }
 
 ::selection {
   background: rgba(141, 174, 148, 0.35);
-  color: var(--catsafe-tone-ink);
+  color: #193c31;
 }
 
 @layer base {

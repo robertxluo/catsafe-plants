@@ -1,10 +1,10 @@
-# CatSafe Plants Project Brief
+# Cat Scout Project Brief
 
 ## Product Snapshot
-- **Product:** CatSafe Plants
-- **One-liner:** CatSafe Plants helps cat owners quickly check whether indoor plants and flowers are safe for cats, and discover safer alternatives before they buy.
+- **Product:** Cat Scout
+- **One-liner:** Cat Scout helps cat owners quickly check whether indoor plants and flowers are safe for cats, and discover safer alternatives before they buy.
 - **Launch intent:** Public launch (real product, not prototype).
-- **Visual direction:** Sage/slate and soft-neutral, still cute, professional, and trustworthy.
+- **Visual direction:** Forest green and cream and soft-neutral, still cute, professional, and trustworthy.
 - **Landing page style requirement:** Full-page plant/cat hero scene with subtle neutral overlays and optional low-emphasis cat-pattern texture.
 - **Primary users:**
   - Cat owners who need fast safety checks.
@@ -16,7 +16,7 @@
 - Search plants by common name or scientific name.
 - Plant directory with pagination (20 per page).
 - Filter directory by safety status (`safe only`, `toxic only`) and flower color.
-- Landing page uses sage/slate-neutrals with full-page plant/cat hero imagery and subtle overlay treatment.
+- Landing page uses forest green and cream-neutrals with full-page plant/cat hero imagery and subtle overlay treatment.
 - Plant detail page with:
   - Safety badge/status.
   - Symptoms and toxic parts (when applicable).
@@ -155,7 +155,7 @@ MVP is done when all conditions below are met:
 - Users can open detail pages with gallery, safety details, toxic parts/symptoms, and safe alternatives.
 - Every published plant record has citation data.
 - At least 50 plants are available in production data.
-- Landing page clearly presents the sage/slate + soft-neutral brand style with cat-safe trust cues.
+- Landing page clearly presents the forest green and cream + soft-neutral brand style with cat-safe trust cues.
 - Overall UI style is consistently calm/cute while preserving readability and trust cues.
 - UI is responsive and includes loading, empty, and error states for all MVP flows.
 - Performance is acceptable for image-heavy pages (lazy loading and list/detail payload split).

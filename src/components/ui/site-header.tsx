@@ -1,139 +1,82 @@
-"use client";
+'use client';
 
-import Image from 'next/image';
-import { ArrowLeft, Home, Search, Loader2 } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
+import { ArrowLeft, Search, Loader2 } from 'lucide-react';
+import { ScoutBrand } from './scout-brand';
 
 interface SiteHeaderProps {
-  pathname: string;
   onGoHome: () => void;
-  onGoDirectory: () => void;
+  onGoDirectory?: () => void;
   onGoBack?: () => void;
   backLabel?: string;
-  activeNav?: 'home' | 'directory' | 'none';
 }
 
-const navButtonClass =
-  'relative z-10 inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold tracking-[0.05em] uppercase whitespace-nowrap transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 active:scale-[0.97] sm:px-4.5 sm:text-sm';
+export function SiteHeader({ onGoHome, onGoDirectory, onGoBack, backLabel = 'Back' }: SiteHeaderProps) {
+  const [pending, startTransition] = useTransition();
+  const [destination, setDestination] = useState('');
 
-export function SiteHeader({
-  pathname,
-  onGoHome,
-  onGoDirectory,
-  onGoBack,
-  backLabel = 'Back',
-  activeNav,
-}: SiteHeaderProps) {
-  const [navigatingTo, setNavigatingTo] = useState<'home' | 'directory' | 'back' | 'none'>('none');
-
-  const resolvedActiveNav =
-    activeNav ?? (pathname === '/' ? 'home' : pathname === '/plants' ? 'directory' : 'none');
+  function navigate(name: string, action: () => void) {
+    setDestination(name);
+    startTransition(action);
+  }
 
   return (
-    <header className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 sm:pt-7">
-      <div className="botanical-card-strong flex items-center justify-between gap-3 rounded-[1.75rem] px-3 py-2.5 sm:px-4 sm:py-3">
-        {onGoBack ? (
+    <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-4 sm:px-6 sm:py-6">
+      <button
+        type="button"
+        aria-label="Cat Scout home"
+        disabled={pending}
+        className="flex min-h-11 items-center gap-2 rounded-full"
+        onClick={() => navigate('home', onGoHome)}
+      >
+        <ScoutBrand />
+        {pending && destination === 'home' && <Loader2 className="size-4 animate-spin" />}
+      </button>
+      <nav className="flex items-center gap-2" aria-label="Primary">
+        {onGoBack && (
           <button
             type="button"
-            onClick={() => {
-              setNavigatingTo('back');
-              if (onGoBack) onGoBack();
-            }}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-emerald-200/70 bg-white/90 px-3.5 py-2 text-slate-700 text-xs font-medium transition-all duration-200 hover:border-emerald-300 hover:bg-emerald-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 active:scale-[0.97] sm:px-4.5 sm:text-sm"
+            aria-label={backLabel}
+            disabled={pending}
+            className="scout-link"
+            onClick={() => navigate('back', onGoBack)}
           >
-            {navigatingTo === 'back' ? (
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            {pending && destination === 'back' ? (
+              <Loader2 className="size-4 animate-spin" />
             ) : (
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <ArrowLeft className="size-4" />
             )}
-            <span className="truncate font-semibold tracking-tight">{backLabel}</span>
+            <span className="sm:hidden">Back</span>
+            <span className="hidden sm:inline">{backLabel}</span>
           </button>
-        ) : (
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-emerald-200/80 bg-emerald-100/80 text-green-800 sm:h-11 sm:w-11">
-              <Image
-                src="/icon.svg"
-                alt=""
-                width={22}
-                height={22}
-                className="h-5 w-5 sm:h-5.5 sm:w-5.5"
-                aria-hidden="true"
-              />
-            </div>
-            <div className="min-w-0">
-              <span className="font-display block truncate text-sm font-semibold tracking-tight text-slate-900 sm:text-lg">
-                CatSafe Plants
-              </span>
-              <span className="hidden truncate text-[11px] uppercase tracking-[0.18em] text-slate-500 sm:block">
-                Cat-safe plant directory
-              </span>
-            </div>
-          </div>
         )}
-
-        <nav aria-label="Primary" className="flex shrink-0 items-center gap-1 rounded-full p-1 bg-slate-100/80 border border-slate-200 shadow-inner">
+        {onGoDirectory && (
           <button
             type="button"
-            onClick={() => {
-              if (resolvedActiveNav !== 'home') {
-                setNavigatingTo('home');
-                onGoHome();
-              }
-            }}
-            aria-current={resolvedActiveNav === 'home' ? 'page' : undefined}
-            className={`${navButtonClass} ${
-              resolvedActiveNav === 'home'
-                ? 'text-emerald-950'
-                : 'text-slate-500 hover:text-emerald-800 hover:bg-black/5'
-            }`}
+            disabled={pending}
+            className="scout-link"
+            aria-label="Browse plants"
+            onClick={() => navigate('directory', onGoDirectory)}
           >
-            {resolvedActiveNav === 'home' && (
-              <motion.div
-                layoutId="active-nav-pill"
-                className="absolute inset-0 -z-10 rounded-full border border-emerald-200 bg-emerald-100 shadow-sm"
-                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-              />
-            )}
-            {navigatingTo === 'home' ? (
-              <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />
+            <span className="hidden sm:inline">Browse plants</span>
+            {pending && destination === 'directory' ? (
+              <Loader2 className="size-4 animate-spin" />
             ) : (
-              <Home className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <Search className="size-4" />
             )}
-            <span className="hidden sm:inline">Home</span>
           </button>
+        )}
+        {!onGoBack && (
           <button
             type="button"
-            onClick={() => {
-              if (resolvedActiveNav !== 'directory') {
-                setNavigatingTo('directory');
-                onGoDirectory();
-              }
-            }}
-            aria-label="Plant Directory"
-            aria-current={resolvedActiveNav === 'directory' ? 'page' : undefined}
-            className={`${navButtonClass} ${
-              resolvedActiveNav === 'directory'
-                ? 'text-emerald-950'
-                : 'text-slate-500 hover:text-emerald-800 hover:bg-black/5'
-            }`}
+            className="scout-link"
+            disabled={pending}
+            onClick={() => navigate('home', onGoHome)}
           >
-            {resolvedActiveNav === 'directory' && (
-              <motion.div
-                layoutId="active-nav-pill"
-                className="absolute inset-0 -z-10 rounded-full border border-emerald-200 bg-emerald-100 shadow-sm"
-                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-              />
-            )}
-            {navigatingTo === 'directory' ? (
-              <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin" />
-            ) : (
-              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            )}
-            <span className="hidden sm:inline">Directory</span>
+            <ArrowLeft className="size-4" /> Home
           </button>
-        </nav>
-      </div>
+        )}
+      </nav>
     </header>
   );
 }

@@ -31,3 +31,39 @@ export function sanitizeReturnTo(value: string | null | undefined) {
 export function getBackLabelForReturnTo(returnTo: string) {
   return returnTo === HOME_PATH ? 'Back to Home' : 'Back to Directory';
 }
+
+export function buildDirectoryHref(search: string, key: 'safety' | 'color' | 'q' | 'page', value: string) {
+  const params = new URLSearchParams(search);
+  const isDefault = key === 'page' ? value === '1' : key !== 'q' && value === 'all';
+  if (value && !isDefault) params.set(key, value);
+  else params.delete(key);
+  if (key !== 'page') params.delete('page');
+  return params.size ? DIRECTORY_PATH + '?' + params : DIRECTORY_PATH;
+}
+
+// One return trip within this tab. Do not persist search history in storage.
+interface DirectoryPosition {
+  url: string;
+  card: string;
+  cardTop: number;
+  filtersOpen: boolean;
+}
+
+type DirectoryTarget = DirectoryPosition | 'top' | null;
+
+let directoryPosition: DirectoryTarget = null;
+
+export function getDirectoryPosition() {
+  return directoryPosition === 'top' ? null : directoryPosition;
+}
+
+export function setDirectoryPosition(position: DirectoryTarget) {
+  directoryPosition = position;
+}
+
+// Both the loading shell and the loaded directory can mount during the same visit.
+export function consumeDirectoryStart() {
+  if (directoryPosition !== 'top') return false;
+  directoryPosition = null;
+  return true;
+}

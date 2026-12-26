@@ -6,6 +6,7 @@ import {
   buildPlantDetailHref,
   getBackLabelForReturnTo,
   sanitizeReturnTo,
+  setDirectoryPosition,
 } from '@/src/lib/plant-detail-navigation';
 
 export default function PlantDetailPage() {
@@ -16,12 +17,17 @@ export default function PlantDetailPage() {
   const returnTo = sanitizeReturnTo(searchParams.get('returnTo'));
   const backLabel = getBackLabelForReturnTo(returnTo);
 
+  function browsePlants() {
+    setDirectoryPosition('top');
+    router.push('/plants');
+  }
+
   return (
     <DetailView
       plantId={plantId ?? ''}
       onBack={() => router.push(returnTo)}
       onGoHome={() => router.push('/')}
-      onGoDirectory={() => router.push('/plants')}
+      onGoDirectory={returnTo === '/' ? browsePlants : undefined}
       onSelectPlant={(id) => router.push(buildPlantDetailHref(id, returnTo))}
       backLabel={backLabel}
     />

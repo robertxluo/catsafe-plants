@@ -10,11 +10,11 @@ export function SiteFooter() {
         <div className="mb-10 flex flex-col items-center justify-center gap-3">
           <p className="text-[14px] font-medium text-slate-700 sm:text-[15px]">Can&apos;t find the plant you&apos;re looking for?</p>
           <a
-            href="mailto:robertxluo@gmail.com?subject=CatSafe Plants - Plant Request"
-            className="group flex h-9 items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-[13px] font-medium text-stone-600 shadow-sm transition-all hover:bg-stone-50 hover:text-stone-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:h-10 sm:px-5 sm:text-[14px]"
+            href="mailto:robertxluo@gmail.com?subject=Cat%20Scout%20-%20Plant%20Request"
+            className="group flex min-h-11 items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-[13px] font-medium text-scout shadow-sm transition-colors hover:bg-scout hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-5 sm:text-[14px]"
           >
-            <Mail className="h-4 w-4 text-stone-400 transition-colors group-hover:text-stone-600" />
-            Request a Plant
+            <Mail className="h-4 w-4 motion-safe:transition-transform group-hover:-rotate-12" />
+            Request a plant
           </a>
         </div>
 
@@ -22,7 +22,7 @@ export function SiteFooter() {
           Safety guidance is informational and should not replace professional veterinary advice.
         </p>
         <p className="mt-2.5 inline-flex items-center gap-1.5 text-slate-500 text-[13px] sm:text-[14px]">
-          <Image src="/icon.svg" alt="" width={14} height={14} className="h-3.5 w-3.5 opacity-60 grayscale" aria-hidden="true" />
+          <Image src="/icon.svg" alt="" width={14} height={14} className="size-6" aria-hidden="true" />
           For cat owners, by a cat lover.
         </p>
       </div>

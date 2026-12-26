@@ -1,4 +1,4 @@
-# CatSafe Plants Style Guide (Practical V1)
+# Cat Scout Style Guide (Practical V1)
 
 ## 1) Purpose and Principles
 - Build trust fast: users should understand safety outcomes quickly and confidently.
@@ -9,7 +9,7 @@
 - This guide is the **canonical design reference**. `docs/design-principles.md` is aspirational/reference-only and does not override this guide.
 
 ## 2) Brand Direction
-- Canonical visual identity: sage/slate with soft neutral surfaces.
+- Canonical visual identity: forest green and cream with soft neutral surfaces.
 - Hero approach: full-page plant/cat imagery with subtle overlays to preserve legibility.
 - Voice: approachable and professional, with clear trust cues.
 - Dark mode is **not supported** in V1. Do not use `dark:` variant utilities.
@@ -18,6 +18,8 @@
 ## 3) Color System (Tailwind CSS v4 Only)
 
 > This project uses **Tailwind CSS v4**. Theme tokens are declared in `globals.css` using `@theme inline`. Do not use `tailwind.config.js` (v3 pattern).
+
+Use the homepage as the visual reference. Pair Newsreader headings with DM Sans controls and copy. Use the shared cat-and-leaf mark, rounded controls and soft white cards. Keep playful motion brief and honor reduced motion.
 
 ### Approved families
 - Base/UI neutrals: `slate-*`, `gray-*`, `white`, `black`
@@ -30,7 +32,7 @@
 - Flower-color filter pills may use any Tailwind named color family that maps to the physical flower color being represented (e.g. `orange-*`, `pink-*`, `violet-*`). These are scoped to the directory filter UI only and should not be used elsewhere.
 
 ### Hard rules
-- Use Tailwind named color classes only in components.
+- Use Tailwind named colors and the scout, paper and moss theme tokens in components.
 - Do not use custom color literals in class strings:
   - no `bg-[#...]`
   - no `text-[#...]`

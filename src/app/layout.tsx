@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://catsafe.robertluo.dev'),
-  title: 'CatSafe Plants - Is Your Plant Safe for Cats?',
+  title: 'Cat Scout - Is Your Plant Safe for Cats?',
   description:
     'Search any houseplant to instantly check if it is safe for your cat. Get toxicity info, symptoms, and safe alternatives.',
   icons: {
@@ -31,27 +31,27 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   openGraph: {
-    title: 'CatSafe Plants - Is Your Plant Safe for Cats?',
+    title: 'Cat Scout - Is Your Plant Safe for Cats?',
     description:
       'Search any houseplant to instantly check if it is safe for your cat. Get toxicity info, symptoms, and safe alternatives.',
     url: 'https://catsafe.robertluo.dev/',
-    siteName: 'CatSafe Plants',
+    siteName: 'Cat Scout',
     type: 'website',
     images: [
       {
-        url: '/homepage-catsafe.png',
+        url: '/cat-scout-preview.jpg',
         width: 1200,
         height: 630,
-        alt: 'CatSafe Plants',
+        alt: 'Cat Scout',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'CatSafe Plants - Is Your Plant Safe for Cats?',
+    title: 'Cat Scout - Is Your Plant Safe for Cats?',
     description:
       'Search any houseplant to instantly check if it is safe for your cat. Get toxicity info, symptoms, and safe alternatives.',
-    images: ['/homepage-catsafe.png'],
+    images: ['/cat-scout-preview.jpg'],
   },
 };
 

@@ -1,7 +1,7 @@
-# CatSafe Plants PRD
+# Cat Scout PRD
 
 ## Overview
-CatSafe Plants is a high-trust utility that helps cat owners quickly verify whether an indoor plant or flower is safe or toxic for cats, then offers safer alternatives.
+Cat Scout is a high-trust utility that helps cat owners quickly verify whether an indoor plant or flower is safe or toxic for cats, then offers safer alternatives.
 
 ### Product Goal
 - Build strong trust and authority from day one.

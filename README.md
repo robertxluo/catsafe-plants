@@ -1,6 +1,6 @@
-# CatSafe Plants
+# Cat Scout
 
-CatSafe Plants helps cat owners quickly verify whether common houseplants are safe for cats, view source-backed evidence, and discover safer alternatives.
+Cat Scout helps cat owners quickly verify whether common houseplants are safe for cats, view source-backed evidence, and discover safer alternatives.
 
 ## Canonical Project Docs
 - Project brief and technical constraints: `docs/PROJECT.md`

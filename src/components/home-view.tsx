@@ -1,11 +1,13 @@
 'use client';
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useDeferredValue, type KeyboardEvent } from 'react';
+import { useState, useTransition, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useDeferredValue, type KeyboardEvent } from 'react';
+import { ScoutBrand } from '@/src/components/ui/scout-brand';
 import { Search, ArrowUpRight, ShieldCheck, ArrowRight, X, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import type { Plant } from '@/src/lib/plants';
 import { getDisplaySafetyStatus, hasIncompleteEvidence } from '@/src/lib/plants';
+import { setDirectoryPosition } from '@/src/lib/plant-detail-navigation';
 import { loadPlants } from '@/src/lib/load-plants';
 import { SiteFooter } from '@/src/components/ui/site-footer';
 import { SafetyBadge } from '@/src/components/ui/safety-badge';
@@ -27,10 +29,11 @@ function needsFullScreenSearch() {
 interface HomeHeaderProps {
   searchOpen: boolean;
   onBrowse: () => void;
+  pending: boolean;
   loading: boolean;
 }
 
-function HomeHeader({ searchOpen, onBrowse, loading }: HomeHeaderProps) {
+function HomeHeader({ searchOpen, onBrowse, pending, loading }: HomeHeaderProps) {
   return (
     <>
       {' '}
@@ -45,27 +48,13 @@ function HomeHeader({ searchOpen, onBrowse, loading }: HomeHeaderProps) {
         />
       </div>
       <header inert={searchOpen} className="flex items-center justify-between px-[5%] py-4 sm:py-6">
-        <span className="flex items-center gap-2 font-display text-[22px] font-semibold tracking-[-0.05em] sm:text-3xl">
-          <svg
-            viewBox="0 0 36 36"
-            className="mb-1 size-7 sm:size-10"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <path d="M5 17 4 6l9 6q5-2 10 0l9-6-1 11c8 21-34 21-26 0Z" />
-            <path d="M17 10Q15 1 25 2q0 7-8 8Z" fill="currentColor" />
-            <path d="M10 20q2 3 4 0m8 0q2 3 4 0m-9 4h2l-1 1Z" />
-          </svg>
-          Cat Scout
-        </span>
+        <ScoutBrand />
         <button
           type="button"
+          disabled={pending}
+          aria-busy={loading}
           onClick={onBrowse}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors hover:bg-[#193c31] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 sm:px-5 sm:text-base"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors enabled:hover:bg-[#193c31] enabled:hover:text-white disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 sm:px-5 sm:text-base"
         >
           Browse plants
           {loading ? <Loader2 className="size-4 animate-spin" /> : <ArrowUpRight className="size-4" />}
@@ -78,6 +67,7 @@ function HomeHeader({ searchOpen, onBrowse, loading }: HomeHeaderProps) {
 export function HomeView({ onSelectPlant }: HomeViewProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
   const searchScrollTop = useRef<number | null>(null);
   const listboxId = 'home-search-results-listbox';
 
@@ -90,7 +80,8 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
   const [error, setError] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number>(-1);
   const [navigatingId, setNavigatingId] = useState<string | null>(null);
-  const [navigatingToDirectory, setNavigatingToDirectory] = useState(false);
+  const [pending, startNavigation] = useTransition();
+  const navigatingToDirectory = pending && !navigatingId;
   const [fullScreenSearch, setFullScreenSearch] = useState(() =>
     typeof window !== 'undefined' && needsFullScreenSearch()
   );
@@ -226,14 +217,15 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
 
   const handleSelectPlant = useCallback(
     (plant: Plant) => {
+      if (pending) return;
       // Detail navigation owns its own scroll position.
       searchScrollTop.current = null;
       setNavigatingId(plant.id);
-      onSelectPlant(plant.id);
+      startNavigation(() => onSelectPlant(plant.id));
       setQuery('');
       closeSearch();
     },
-    [closeSearch, onSelectPlant]
+    [closeSearch, onSelectPlant, pending]
   );
 
   function submitSearch() {
@@ -242,18 +234,19 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
       handleSelectPlant(selected);
     } else {
       inputRef.current?.focus();
-      if (showOptions && hasQuery) setActiveIndex(0);
+      setIsOpen(true);
+      if (showOptions) setActiveIndex(0);
     }
+  }
+
+  function dismissSearch() {
+    closeSearch();
+    // Keep focus in the search controls without reopening the phone keyboard.
+    if (isMobileSearchModeOpen) searchButtonRef.current?.focus({ preventScroll: true });
   }
 
   function handleSearchInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.nativeEvent.isComposing) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeSearch();
-      inputRef.current?.blur();
-      return;
-    }
     if (!showOptions) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -268,15 +261,23 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
   }
 
   function browsePlants() {
-    setNavigatingToDirectory(true);
-    router.push('/plants');
+    if (pending) return;
+    closeSearch();
+    setDirectoryPosition('top');
+    setNavigatingId(null);
+    startNavigation(() => router.push('/plants'));
   }
 
   return (
     <div className="bg-[#faf9f3] text-[#193c31]">
       <main>
         <div className="relative isolate min-h-svh bg-[#fff6e8]">
-          <HomeHeader searchOpen={isMobileSearchModeOpen} onBrowse={browsePlants} loading={navigatingToDirectory} />
+          <HomeHeader
+            searchOpen={isMobileSearchModeOpen}
+            onBrowse={browsePlants}
+            pending={pending}
+            loading={navigatingToDirectory}
+          />
           <div className="mx-auto px-4 pt-[7svh] text-center md:pt-[clamp(1rem,8svh,7rem)]">
             <h1 className="font-display text-[clamp(2.375rem,12vw,4rem)] leading-[0.98] font-[470] tracking-[-0.055em] md:text-[clamp(3rem,min(7.2vw,10svh),6.5rem)]">
               Is this plant
@@ -286,6 +287,13 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
             <div className="mx-auto mt-6 h-[50px] max-w-[480px] md:mt-8">
               <section
                 ref={containerRef}
+                aria-busy={pending}
+                onKeyDown={(event) => {
+                  if (isOpen && event.key === 'Escape' && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    dismissSearch();
+                  }
+                }}
                 data-mobile-search-mode={isMobileSearchModeOpen ? 'open' : 'closed'}
                 onBlur={(event) => {
                   if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeSearch();
@@ -304,6 +312,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                     />
                     <input
                       ref={inputRef}
+                      disabled={pending}
                       id="home-plant-search"
                       type="search"
                       role="combobox"
@@ -313,7 +322,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                       aria-controls={showOptions ? listboxId : undefined}
                       aria-activedescendant={activePlant ? 'home-search-option-' + activePlant.id : undefined}
                       placeholder="Search by plant name"
-                      className="h-[50px] w-full rounded-full border border-[#d8dfd2] bg-white pl-11 pr-12 text-base shadow-[0_5px_16px_#3030150d] outline-none placeholder:text-[#596d63] focus:ring-2 focus:ring-[#50734f]"
+                      className="h-[50px] w-full rounded-full border border-[#d8dfd2] bg-white pl-11 pr-12 text-base shadow-[0_5px_16px_#3030150d] outline-none disabled:cursor-wait disabled:opacity-60 placeholder:text-[#596d63] focus:ring-2 focus:ring-[#50734f]"
                       enterKeyHint="search"
                       autoCapitalize="none"
                       autoCorrect="off"
@@ -330,6 +339,8 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                     />
                     <button
                       type="button"
+                      ref={searchButtonRef}
+                      disabled={pending}
                       aria-label="Search"
                       onClick={submitSearch}
                       className="absolute right-[3px] top-[3px] grid size-11 place-items-center rounded-full focus-visible:outline-2"
@@ -343,7 +354,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                     <button
                       type="button"
                       aria-label="Close search"
-                      onClick={closeSearch}
+                      onClick={dismissSearch}
                       className="grid size-11 place-items-center rounded-full border border-stone-300"
                     >
                       <X className="size-5" />
@@ -429,7 +440,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                                       status={displaySafetyStatus}
                                       className="scale-[0.85] sm:scale-100 transform origin-right shrink-0"
                                     />
-                                    {navigatingId === plant.id && (
+                                    {pending && navigatingId === plant.id && (
                                       <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] flex items-center justify-center z-10">
                                         <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600 animate-spin" />
                                       </div>
@@ -457,10 +468,11 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
               <h2 className="font-display text-2xl font-medium tracking-tight sm:text-4xl">Popular plants</h2>
               <button
                 type="button"
+                disabled={pending}
                 onClick={browsePlants}
                 className="inline-flex min-h-11 items-center gap-1 text-sm hover:underline"
               >
-                View all <ArrowRight className="size-4" />
+                View all {navigatingToDirectory ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight className="size-4" />}
               </button>
             </div>
             <div className="gap-4 sm:gap-5 grid grid-cols-2 lg:grid-cols-4">
@@ -472,14 +484,12 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                       <button
                         key={plant.id}
                         type="button"
-                        onClick={() => {
-                          setNavigatingId(plant.id);
-                          onSelectPlant(plant.id);
-                        }}
-                        className="group relative flex flex-col bg-white/95 hover:bg-white shadow-sm hover:shadow-stone-200/60 hover:shadow-xl p-4 sm:p-5 border border-stone-200/80 hover:border-emerald-300/80 rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 text-left active:scale-[0.98] transition-all lg:hover:-translate-y-1.5 hover:-translate-y-1 animate-fade-up-stagger motion-reduce:animate-none duration-300 cursor-pointer overflow-hidden"
+                        disabled={pending}
+                        onClick={() => handleSelectPlant(plant)}
+                        className="group relative flex flex-col bg-white/95 hover:bg-white shadow-sm hover:shadow-stone-200/60 hover:shadow-xl p-4 sm:p-5 border border-stone-200/80 hover:border-emerald-300/80 rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 text-left motion-safe:active:scale-[0.98] transition-all motion-safe:lg:hover:-translate-y-1.5 motion-safe:hover:-translate-y-1 animate-fade-up-stagger motion-reduce:animate-none duration-300 cursor-pointer overflow-hidden"
                         style={{ animationDelay: `${index * 80}ms` }}
                       >
-                        {navigatingId === plant.id && (
+                        {pending && navigatingId === plant.id && (
                           <div className="absolute inset-0 bg-white/50 backdrop-blur-[2px] z-10 flex items-center justify-center rounded-3xl">
                             <Loader2 className="w-8 h-8 text-emerald-600 animate-spin" />
                           </div>
@@ -492,7 +502,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                           height={160}
                           loading="lazy"
                           className="shadow-inner mb-3 rounded-[1.25rem] w-full h-32 sm:h-40"
-                          imageClassName="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                          imageClassName="h-full w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.05]"
                         />
                         <span className="font-medium text-slate-900 sm:text-[1.1rem] text-base truncate tracking-tight">
                           {plant.common_name}
