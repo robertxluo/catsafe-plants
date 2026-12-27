@@ -25,7 +25,7 @@ Use the homepage as the visual reference. Pair Newsreader headings with DM Sans 
 - Use `ScoutBrand` for the header. The 40 px drawing has a checked cap, leaf bow, magnifying glass and paw. At 28 px the drawing drops fine details. Keep the SVG decorative and the lettering still.
 - The investigation plays once on hover, press or visible keyboard focus. Keep the lens, handle and paw together and the eye inside the lens. Disable the whole gesture for reduced motion.
 - Match the 24 px footer SVG and 32 px favicon to the compact drawing. Simplify the 16 px favicon further. Use the full mark at 48 px and on the social card. Reserve paw pads for the 180, 192 and 512 px device icons.
-- Use forest `#193C31` outlines, cream `#FFF6E8` fur, honey `#E9AB58` markings, sage `#DDEBDD` glass and apricot `#F2B79A` ear and paw accents.
+- Use forest `#193C31` outlines, orange `#FF9B45` fur, dark ginger `#BE501B` tabby stripes, cream `#FFF6E8` muzzle and paw, honey `#E9AB58` cap, sage `#DDEBDD` glass and apricot `#F2B79A` ear and paw accents.
 
 ### Approved families
 - Base/UI neutrals: `slate-*`, `gray-*`, `white`, `black`

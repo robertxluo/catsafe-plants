@@ -23,10 +23,20 @@ function DetectiveCap() {
 }
 
 function KittenFace() {
+  const outline = 'M11 48 8 21Q8 17 13 20L33 33H61L78 22Q89 18 86 34L82 48C98 79 72 91 47 91S-7 78 11 48Z';
+
   return (
     <g transform="rotate(-7 47 55)">
-      <path d="M11 48 8 21Q8 17 13 20L33 33H61L78 22Q89 18 86 34L82 48C98 79 72 91 47 91S-7 78 11 48Z" />
-      <path d="m13 27 9 6-8 8Z" fill="#F2B79A" stroke="none" />
+      <g stroke="none">
+        <path fill="#FF9B45" d={outline} />
+        <path d="m13 27 9 6-8 8Z" fill="#F2B79A" />
+        <path d="M15 80Q26 78 31 68Q33 63 38 62Q43 51 48 62Q55 63 59 72Q64 80 78 80Q65 91 47 91Q27 91 15 80Z" />
+        <path
+          fill="#BE501B"
+          d="M30 36H36Q39 55 30 36ZM39 35H47Q43 60 39 35ZM50 34H56Q48 53 50 34ZM7 53Q33 60 6 59ZM6 64Q32 64 7 70Z"
+        />
+      </g>
+      <path d={outline} fill="none" />
       <path d="M72 27Q88 12 89 29Q89 33 88 35L76 30" fill="#F2B79A" strokeWidth="4" />
       <DetectiveCap />
       <g className="scout-gaze" stroke="none">
@@ -35,7 +45,6 @@ function KittenFace() {
       </g>
       <path d="M39 63q0-2 4-2t4 2q-4 7-8 0Z" fill="currentColor" stroke="none" />
       <path d="M35 70q4 3.5 8-3 4 6.5 8 3" fill="none" strokeWidth="3.4" />
-      <path className="hidden sm:inline" d="m14 68 2-3m5 3 2-3" stroke="#E9AB58" strokeWidth="4" />
     </g>
   );
 }
