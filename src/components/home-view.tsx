@@ -20,6 +20,14 @@ interface HomeViewProps {
 
 const POPULAR_PLANT_ORDER = ['Parlor Palm', 'Spider Plant', 'Boston Fern', 'Prayer Plant'] as const;
 
+// Account for the 3:2 photo covering 66% of the hero (100% in desktop landscape).
+// Limit small high-density screens to a 640 CSS pixel slot in either orientation.
+const HERO_SIZES = [
+  '(min-resolution: 2dppx) and (max-width: 960px) and (max-height: 960px) 640px',
+  '(min-width: 48rem) and (orientation: landscape) max(100vw, 150svh)',
+  'max(100vw, 99svh)',
+].join(', ');
+
 function needsFullScreenSearch() {
   // A landscape phone can be wider than the tablet breakpoint even with the keyboard open.
   const visibleHeight = window.visualViewport?.height ?? window.innerHeight;
@@ -39,11 +47,11 @@ function HomeHeader({ searchOpen, onBrowse, pending, loading }: HomeHeaderProps)
       {' '}
       <div className="absolute inset-x-0 bottom-0 -z-10 h-[66%] md:landscape:h-full">
         <Image
-          src="/cat_landing_page.png"
+          src="/cat-landing.webp"
           alt=""
           fill
           priority
-          sizes="100vw"
+          sizes={HERO_SIZES}
           className="object-cover object-[83%_bottom] [mask-image:linear-gradient(transparent,black_36%)] md:landscape:object-[76%_55%] md:landscape:[mask-image:linear-gradient(transparent,black_18%)]"
         />
       </div>

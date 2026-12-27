@@ -1,1 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 46 46" fill="none" stroke="#193c31" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" color="#193c31"><rect x="-5" y="-5" width="46" height="46" rx="11" fill="#fff6e8" stroke="none"/><path d="M5 17 4 6l9 6q5-2 10 0l9-6-1 11c8 21-34 21-26 0Z" /><path d="M17 10Q15 1 25 2q0 7-8 8Z" fill="currentColor" /><path d="M10 20q2 3 4 0m8 0q2 3 4 0m-9 4h2l-1 1Z" /></svg>
+<svg viewBox="-6 -6 116 116" fill="#FFF6E8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" xmlns="http://www.w3.org/2000/svg" color="#193C31">
+  <rect x="-6" y="-6" width="116" height="116" rx="23" stroke="none" fill="#FFF6E8"/>
+  <g transform="rotate(-7 47 55)">
+    <path d="M11 48 8 21Q8 17 13 20L33 33H61L78 22Q89 18 86 34L82 48C98 79 72 91 47 91S-7 78 11 48Z"/>
+    <path d="m13 27 9 6-8 8Z" fill="#F2B79A" stroke="none"/>
+    <path d="M72 27Q88 12 89 29Q89 33 88 35L76 30" fill="#F2B79A" stroke-width="4"/>
+    <g transform="rotate(-2 46 32)" fill="#E9AB58">
+      <path d="M17 34Q20 10 46 10T75 34Z"/>
+      <path d="M17 34Q16 16 41 11L29 31Zm58 0Q76 16 51 11L63 31Z" stroke-width="4"/>
+      <path d="M46 14Q32 16 30 4q13-1 16 10Q49 4 63 5q-2 11-17 9Z" fill="currentColor" stroke-width="2"/>
+      <path d="M16 35C19 23 66 21 74 33Q75 39 65 37Q47 34 28 40Q14 43 16 35Z" stroke-width="4.5"/>
+    </g>
+    <g stroke="none">
+      <ellipse cx="28" cy="56" rx="5.7" ry="7.1" fill="currentColor"/>
+      <circle cx="29.5" cy="53.5" r="2.1"/>
+    </g>
+    <path d="M39 63q0-2 4-2t4 2q-4 7-8 0Z" fill="currentColor" stroke="none"/>
+    <path d="M35 70q4 3.5 8-3 4 6.5 8 3" fill="none" stroke-width="3.4"/>
+  </g>
+  <g>
+    <clipPath id="lens">
+      <circle cx="71" cy="54" r="16"/>
+    </clipPath>
+    <path d="m81 69 16 24" stroke-width="10"/>
+    <circle cx="71" cy="54" r="18.5" fill="#DDEBDD" stroke-width="5.5"/>
+    <g clip-path="url(#lens)" stroke="none">
+      <g>
+        <ellipse cx="69" cy="54" rx="8.1" ry="9.8" fill="currentColor"/>
+        <circle cx="71" cy="51" r="2.7"/>
+      </g>
+    </g>
+  </g>
+</svg>

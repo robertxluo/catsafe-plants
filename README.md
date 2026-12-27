@@ -32,6 +32,7 @@ Cat Scout helps cat owners quickly verify whether common houseplants are safe fo
 - `npm run lint` -> run ESLint
 - `npm run audit:citations` -> verify citation completeness + URL health
 - `npm run smoke:deploy -- --base-url=<url>` -> browser smoke check for deploy URLs
+- `SMOKE_BASE_URL=http://localhost:3000 node scripts/check-scout.mjs` checks the header mascot at phone and desktop sizes in Chromium. Append `--webkit` for WebKit. The script uses an empty catalog fixture and checks hover, return to rest and reduced motion.
 
 ## Curated plant photos
 
