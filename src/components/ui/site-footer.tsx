@@ -10,7 +10,7 @@ export function SiteFooter() {
         <div className="mb-10 flex flex-col items-center justify-center gap-3">
           <p className="text-[14px] font-medium text-slate-700 sm:text-[15px]">Can&apos;t find the plant you&apos;re looking for?</p>
           <a
-            href="mailto:robertxluo@gmail.com?subject=Cat%20Scout%20-%20Plant%20Request"
+            href="mailto:robertluo.dev@gmail.com?subject=Cat%20Scout%20-%20Plant%20Request"
             className="group flex min-h-11 items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-[13px] font-medium text-scout shadow-sm transition-colors hover:bg-scout hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-5 sm:text-[14px]"
           >
             <Mail className="h-4 w-4 motion-safe:transition-transform group-hover:-rotate-12" />

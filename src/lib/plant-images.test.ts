@@ -15,7 +15,7 @@ describe('curated catalog', () => {
       const plant = mapPlantRow({ id, primary_image_url: retired, photo_urls: [retired] }, new Map(), new Map());
       const folder = '/plant-photos/' + id;
       const files = readdirSync('public' + folder).sort().map((file) => folder + '/' + file);
-      expect(files.length).toBeGreaterThan(0);
+      expect(files, id).toHaveLength(3);
       expect(plant?.primary_image_url).toBe(files[0]);
       expect(plant?.photo_urls).toEqual(files);
     }

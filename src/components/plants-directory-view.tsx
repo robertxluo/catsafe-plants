@@ -646,7 +646,7 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
                             </button>
                           ) : (
                             <a
-                              href="mailto:robertxluo@gmail.com?subject=Cat%20Scout%20-%20Plant%20Request"
+                              href="mailto:robertluo.dev@gmail.com?subject=Cat%20Scout%20-%20Plant%20Request"
                               className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-moss hover:text-emerald-800 transition-colors group"
                             >
                               Request a plant 
