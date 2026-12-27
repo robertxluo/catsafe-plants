@@ -42,7 +42,7 @@
 - **Backend:** Node.js runtime via Next.js route handlers/server components/serverless model.
 - **Database:** PostgreSQL (via Supabase).
 - **Auth (approved approach):** Supabase Auth + email allowlist (for future admin scope).
-- **Image hosting (approved):** Cloudflare R2.
+- **Plant photos:** Serve the reviewed files in `public/plant-photos` with the app. `src/lib/plant-photos.json` sets the gallery order. See [Curated plant photos](../README.md#curated-plant-photos) for updates.
 
 ## Repo Commands
 - Install dependencies: `npm install`
@@ -79,8 +79,6 @@ Optional variable (release check tuning):
 - **Supabase**
   - PostgreSQL database host.
   - Auth provider for future admin allowlist.
-- **Cloudflare R2**
-  - Hosted plant image storage/delivery.
 - **Netlify**
   - Primary deployment platform for SSR/Hybrid Next.js runtime.
   - Deploy previews enabled on pull requests.
