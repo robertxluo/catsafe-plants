@@ -23,13 +23,13 @@ function DetectiveCap() {
 }
 
 function KittenFace() {
-  const outline = 'M11 48 8 21Q8 17 13 20L33 33H61L78 22Q89 18 86 34L82 48C98 79 72 91 47 91S-7 78 11 48Z';
+  const outline = 'M11 48 8 21Q8 17 13 20L33 33H61L81 20Q86 17 86 21L83 48C98 79 72 91 47 91S-7 78 11 48Z';
 
   return (
     <g transform="rotate(-7 47 55)">
       <g stroke="none">
         <path fill="#FF9B45" d={outline} />
-        <path d="m13 27 9 6-8 8Z" fill="#F2B79A" />
+        <path d="M13 27l9 6-8 8ZM81 27l-9 6 8 8Z" fill="#F2B79A" />
         <path d="M15 80Q26 78 31 68Q33 63 38 62Q43 51 48 62Q55 63 59 72Q64 80 78 80Q65 91 47 91Q27 91 15 80Z" />
         <path
           fill="#BE501B"
@@ -37,7 +37,6 @@ function KittenFace() {
         />
       </g>
       <path d={outline} fill="none" />
-      <path d="M72 27Q88 12 89 29Q89 33 88 35L76 30" fill="#F2B79A" strokeWidth="4" />
       <DetectiveCap />
       <g className="scout-gaze" stroke="none">
         <ellipse cx="28" cy="56" rx="5.7" ry="7.1" fill="currentColor" />
@@ -62,8 +61,7 @@ function MagnifyingGlass() {
       <g clipPath={`url(#${lensId})`} stroke="none">
         <g className="scout-pupil">
           <ellipse cx="69" cy="54" rx="8.1" ry="9.8" fill="currentColor" />
-          <path className="hidden sm:inline" d="M67 54q-1-6 7-6 0 7-7 6Z" />
-          <circle className="sm:hidden" cx="71" cy="51" r="2.7" />
+          <circle cx="70.7" cy="50.3" r="2.95" />
         </g>
         <path className="scout-glint hidden sm:inline" d="M78 43q5 3 5 9" fill="none" stroke="#FFF6E8" strokeWidth="3" />
       </g>

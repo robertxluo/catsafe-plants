@@ -26,6 +26,7 @@ Use the homepage as the visual reference. Pair Newsreader headings with DM Sans 
 - The investigation plays once on hover, press or visible keyboard focus. Keep the lens, handle and paw together and the eye inside the lens. Disable the whole gesture for reduced motion.
 - Match the 24 px footer SVG and 32 px favicon to the compact drawing. Simplify the 16 px favicon further. Use the full mark at 48 px and on the social card. Reserve paw pads for the 180, 192 and 512 px device icons.
 - Use forest `#193C31` outlines, orange `#FF9B45` fur, dark ginger `#BE501B` tabby stripes, cream `#FFF6E8` muzzle and paw, honey `#E9AB58` cap, sage `#DDEBDD` glass and apricot `#F2B79A` ear and paw accents.
+- Use bright lime `#B9F66B` behind Scout on the favicon, footer and device icons. Keep the forest outline for 9.5:1 contrast against the tile.
 
 ### Approved families
 - Base/UI neutrals: `slate-*`, `gray-*`, `white`, `black`
