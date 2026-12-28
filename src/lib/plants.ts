@@ -1,3 +1,6 @@
+import { reviewedStatus } from './evidence';
+
+export type DisplayStatus = SafetyStatus | 'toxic';
 export type SafetyStatus = 'non_toxic' | 'mildly_toxic' | 'highly_toxic' | 'unknown';
 export type FlowerColor = 'white' | 'yellow' | 'orange' | 'red' | 'pink' | 'purple' | 'blue' | 'green';
 
@@ -6,6 +9,7 @@ export interface Plant {
   common_name: string;
   scientific_name: string;
   aka_names: string[];
+  search_terms?: string[];
   flower_colors: FlowerColor[];
   primary_image_url: string | null;
   photo_urls: string[];
@@ -153,12 +157,14 @@ export function hasCitationEvidence(plant: Pick<Plant, 'citations'>): boolean {
   return plant.citations.length > 0;
 }
 
-export function hasIncompleteEvidence(plant: Pick<Plant, 'citations'>): boolean {
-  return !hasCitationEvidence(plant);
+export function hasIncompleteEvidence(plant: Plant): boolean {
+  return reviewedStatus(plant) === 'unknown';
 }
 
-export function getDisplaySafetyStatus(plant: Pick<Plant, 'safety_status' | 'citations'>): SafetyStatus {
-  return hasCitationEvidence(plant) ? plant.safety_status : 'unknown';
+export const getDisplaySafetyStatus = reviewedStatus;
+
+export function isToxicStatus(status: DisplayStatus) {
+  return status === 'toxic' || status === 'mildly_toxic' || status === 'highly_toxic';
 }
 
 // Seed fields mix species and use toxic_parts for substances. Until they are
@@ -171,7 +177,7 @@ export function clinicalDetailNotice(plant: Pick<Plant, 'symptoms' | 'toxic_part
 
 export function getSafeAlternatives(plant: Plant, catalog: Plant[]) {
   const eligible = catalog.filter((item) =>
-    item.id !== plant.id && getDisplaySafetyStatus(item) === 'non_toxic'
+    item.id !== plant.id && item.scientific_name !== plant.scientific_name && getDisplaySafetyStatus(item) === 'non_toxic'
   );
   const byId = new Map(eligible.map((item) => [item.id, item]));
   const assigned = [...new Set(plant.alternatives)]
@@ -179,21 +185,29 @@ export function getSafeAlternatives(plant: Plant, catalog: Plant[]) {
     .filter((item) => item !== undefined);
   const others = eligible.filter((item) => !plant.alternatives.includes(item.id));
   // Keep the existing six-slot shuffle, giving assigned plants priority.
+  const seen = new Set<string>();
   return [...assigned, ...others.sort(() => Math.random() - 0.5)]
+    .filter(item => {
+      if (seen.has(item.scientific_name)) return false;
+      seen.add(item.scientific_name);
+      return true;
+    })
     .slice(0, 6)
     .sort(() => Math.random() - 0.5);
 }
 
-export function getSafetyHeading(status: SafetyStatus): string {
+export function getSafetyHeading(status: DisplayStatus): string {
   if (status === 'non_toxic') return 'Safety Notes';
   if (status === 'unknown') return 'Safety Unknown';
   return 'Toxicity Alert';
 }
 
-export function getStatusLabel(status: SafetyStatus): string {
+export function getStatusLabel(status: DisplayStatus): string {
   switch (status) {
     case 'non_toxic':
       return 'Safe for Cats';
+    case 'toxic':
+      return 'Toxic to cats';
     case 'mildly_toxic':
       return 'Mildly Toxic';
     case 'highly_toxic':
@@ -203,7 +217,7 @@ export function getStatusLabel(status: SafetyStatus): string {
   }
 }
 
-export function getStatusColor(status: SafetyStatus) {
+export function getStatusColor(status: DisplayStatus) {
   switch (status) {
     case 'non_toxic':
       return {
@@ -212,6 +226,7 @@ export function getStatusColor(status: SafetyStatus) {
         border: 'border-emerald-200',
         dot: 'bg-emerald-500',
       };
+    case 'toxic':
     case 'mildly_toxic':
       return {
         bg: 'bg-amber-100',

@@ -1,6 +1,6 @@
 # Cat Scout roadmap
 
-Phase 1 added search clarity and recovery. Next, improve trust and catalog coverage, then browsing and alternatives. After Phase 3, launch publicly and gather feedback (Phase 4), build the iOS app (Phase 5), then expand regional and language support based on demand (Phase 6).
+Phases 1, 2A and 2B added search recovery, urgent help and evidence reviews. Phase 2C remains deferred until a catalog batch is approved. After Phase 3, launch publicly and gather feedback (Phase 4), build the iOS app (Phase 5), then expand regional and language support based on demand (Phase 6).
 
 Use the [feature brief](current-feature.md) to define each phase and its checks before implementation.
 
@@ -29,13 +29,13 @@ Prioritize mistakes that can change someone's decision about a plant, then gaps 
 
 ### Phase 2 delivery sequence
 
-Phase 2A covers urgent help, the order of profile content, clinical detail safeguards and alternative eligibility. The remaining work needs separate approval.
+Phase 2A delivered urgent help and profile safeguards. Phase 2B applied [review decisions](../docs/data/evidence-maintenance.md) in the app. Phase 2C needs separate approval.
 
 ### 2B — Evidence audit and corrections
 
-- [ ] **B1. Review 58 records.** Record each ID, identity and aliases, named source and URL, scope of cat-specific evidence, status and severity support, symptoms, substances versus parts, review date, decision and unresolved issues. Check aliases derived from genus matches. Suppress unsupported details. Flag unsupported classifications as Unknown with incomplete evidence consistently across profiles, results, filters and alternatives. Resolve conflicting sources before publishing a stronger label.
-- [ ] **B2. Explain the process.** Link a public “How Cat Scout works” page from Evidence and the footer. Identify the approved maintainer, source selection, label meanings, uncertainty, review process, role of automation and affiliate relationship. Do not imply veterinary review or credentials without documentation.
-- [ ] **B3. Report and track.** “Report a correction” on each profile opens a prefilled draft to the existing public inbox with plant ID, canonical URL, name, issue category and optional supporting source. Identify the specific image for photo reports. Offer a copyable address and details if mail cannot open. Keep missing-plant requests separate. Each verified published correction has a dated public entry with plant, change and supporting reference. Never display reporter data, fabricate entries or send automatically.
+- [x] **B1. Review 58 records.** Record each ID, identity and aliases, named source and URL, scope of cat-specific evidence, status and severity support, symptoms, substances versus parts, review date, decision and unresolved issues. Check aliases derived from genus matches. Suppress unsupported details. Flag unsupported classifications as Unknown with incomplete evidence consistently across profiles, results, filters and alternatives. Resolve conflicting sources before publishing a stronger label.
+- [x] **B2. Explain the process.** Link a public “How Cat Scout works” page from Evidence and the footer. Identify the approved maintainer, source selection, label meanings, uncertainty, review process, role of automation and affiliate relationship. Do not imply veterinary review or credentials without documentation.
+- [x] **B3. Report and track.** “Report a correction” on each profile opens a prefilled draft to the existing public inbox with plant ID, canonical URL, name, issue category and optional supporting source. Identify the specific image for photo reports. Offer a copyable address and details if mail cannot open. Keep missing-plant requests separate. Each verified published correction has a dated public entry with plant, change and supporting reference. Never display reporter data, fabricate entries or send automatically.
 
 ### 2C — Reviewed additions
 
@@ -45,7 +45,7 @@ Phase 2A covers urgent help, the order of profile content, clinical detail safeg
 
 | Wishlist and current coverage | Proposed response and way to check it |
 | --- | --- |
-| Readers requested [severity filtering](https://www.reddit.com/r/InternetIsBeautiful/comments/1w5utet/comment/p7idl4c/). Cat Scout currently groups both toxic labels. | Allow separate filters for existing severity levels. Check each against the displayed label, including missing evidence. Keep active filters visible and reversible. |
+| Readers requested [severity filtering](https://www.reddit.com/r/InternetIsBeautiful/comments/1w5utet/comment/p7idl4c/). Cat Scout currently groups all three toxic labels. | Allow separate filters for existing severity levels. Check each against the displayed label, including missing evidence. Keep active filters visible and reversible. |
 | Readers requested [an A–Z index under common and scientific names](https://www.reddit.com/r/InternetIsBeautiful/comments/1w5utet/comment/p7is4p8/). Plant Smart [added one](https://plantsm.art/plants/). | Offer letter jumps and cross-references for every reviewed common name, alias and botanical name. Check that all entries lead to the same profiles as text search and preserve distinct matches for shared names. |
 | [Readers wanted safe-plant photos](https://www.reddit.com/r/InternetIsBeautiful/comments/1w5utet/comment/p7xfwis/). Cat Scout already has three local photos per seed record. Plant Smart's [safe collection](https://plantsm.art/safe/) shows mini galleries and credits. | Link a dedicated **Safe for Cats** collection to `/plants?safety=safe_only` from home. Test a compact photo grid with brief identifying traits and access to credited photos. Keep readable safety text even in the smallest view. Verify the collection excludes unknown and uncited records. |
 | Plant Smart groups shape, family, region, symptoms and severity under one filter menu. A shopper may recognize the form but lack a name. | Explore indoor plant, flowering plant and bouquet categories, then growth-form filters such as vines, shrubs, trees and herbs. Consider family browsing where useful. Verify attributes before filtering and check that combined filters still allow recovery. |

@@ -60,7 +60,7 @@ describe('plant name search', () => {
 
   it('counts hidden records before pagination and excludes missing evidence from safety filters', () => {
     const { matches } = searchPlants(catalog, 'lily');
-    expect(filterMatches(matches, 'safe_only', 'all')).toMatchObject({ hidden: 2, visible: [{ plant: peruvian }] });
+    expect(filterMatches(matches, 'safe_only', 'all')).toEqual({ hidden: 3, visible: [] });
     expect(filterMatches(matches, 'safe_only', 'blue')).toEqual({ hidden: 3, visible: [] });
     const uncited = { ...peruvian, citations: [] };
     const many = searchPlants(Array.from({ length: 25 }, (_, id) => ({ ...uncited, id: String(id) })), 'lily');

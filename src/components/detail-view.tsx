@@ -13,10 +13,11 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
-import type { Plant, SafetyStatus } from '@/src/lib/plants';
-import { clinicalDetailNotice, getSafeAlternatives, getDisplaySafetyStatus, getSafetyHeading, getStatusColor, hasIncompleteEvidence } from '@/src/lib/plants';
+import type { Plant, DisplayStatus } from '@/src/lib/plants';
+import { isToxicStatus, getSafeAlternatives, getDisplaySafetyStatus, getSafetyHeading, getStatusColor, hasIncompleteEvidence } from '@/src/lib/plants';
 import { loadPlants } from '@/src/lib/load-plants';
 import { PlantImage } from '@/src/components/ui/plant-image';
+import { PlantEvidence } from './plant-evidence';
 import { SafetyBadge } from '@/src/components/ui/safety-badge';
 import { ScrollToTop } from '@/src/components/ui/scroll-to-top';
 import { SiteFooter } from '@/src/components/ui/site-footer';
@@ -32,10 +33,11 @@ interface DetailViewProps {
   backLabel?: string;
 }
 
-function StatusIcon({ status }: { status: SafetyStatus }) {
+function StatusIcon({ status }: { status: DisplayStatus }) {
   switch (status) {
     case 'non_toxic':
       return <ShieldCheck className="h-5 w-5" />;
+    case 'toxic':
     case 'mildly_toxic':
       return <AlertTriangle className="h-5 w-5" />;
     case 'highly_toxic':
@@ -205,13 +207,14 @@ export function DetailView({
   const color = getStatusColor(displaySafetyStatus);
   const alertColor = {
     non_toxic: { bg: 'bg-emerald-50', text: 'text-emerald-900', border: 'border-emerald-200' },
+    toxic: { bg: 'bg-amber-50', text: 'text-amber-900', border: 'border-amber-200' },
     mildly_toxic: { bg: 'bg-amber-50', text: 'text-amber-900', border: 'border-amber-200' },
     highly_toxic: { bg: 'bg-rose-50', text: 'text-rose-900', border: 'border-rose-200' },
     unknown: { bg: 'bg-slate-50', text: 'text-scout', border: 'border-slate-200' },
   }[displaySafetyStatus];
-  const isToxic = displaySafetyStatus === 'mildly_toxic' || displaySafetyStatus === 'highly_toxic';
+  const isToxic = isToxicStatus(displaySafetyStatus);
   const isEvidenceIncomplete = hasIncompleteEvidence(plant);
-  const detailNotice = clinicalDetailNotice(plant);
+
   const galleryImages =
     plant.photo_urls.length > 0 ? plant.photo_urls : plant.primary_image_url ? [plant.primary_image_url] : [];
   const hasMultipleImages = galleryImages.length > 1;
@@ -461,39 +464,7 @@ export function DetailView({
                 </div>
               </div>
 
-              <section
-                id="evidence"
-                tabIndex={-1}
-                aria-labelledby="evidence-heading"
-                className="botanical-card scroll-mt-5 rounded-[1.7rem] p-5 focus:outline-2 focus:outline-offset-2 focus:outline-scout"
-              >
-                <h2 id="evidence-heading" className="font-display text-3xl font-medium tracking-tight text-scout">Evidence</h2>
-                {isToxic && detailNotice && <p className="mt-2 text-sm leading-relaxed text-moss">{detailNotice}</p>}
-                {plant.citations.length > 0 ? (
-                  <ul className="mt-4 space-y-3">
-                    {plant.citations.map((citation) => (
-                      <li
-                        key={`${citation.source_name}-${citation.source_url}`}
-                        className="flex flex-col gap-2 rounded-[1rem] border border-stone-200 bg-white/80 p-3 sm:flex-row sm:items-center sm:justify-between"
-                      >
-                        <span className="text-sm font-medium text-scout">{citation.source_name}</span>
-                        <a
-                          href={citation.source_url}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="rounded-sm text-sm font-medium text-moss underline underline-offset-2 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
-                        >
-                          Open source
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="mt-3 text-sm leading-relaxed text-moss">
-                    We do not currently have a required source citation for this plant, so this record is considered incomplete.
-                  </p>
-                )}
-              </section>
+              <PlantEvidence plant={plant} gallery={galleryImages} index={activeImageIndex} />
 
               <section className="rounded-xl bg-white/75 p-4">
                 <p className="text-xs leading-relaxed text-moss">

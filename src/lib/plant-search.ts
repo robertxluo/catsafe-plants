@@ -1,4 +1,4 @@
-import { getDisplaySafetyStatus, type FlowerColor, type Plant } from './plants';
+import { getDisplaySafetyStatus, isToxicStatus, type FlowerColor, type Plant } from './plants';
 
 interface PlantMatch {
   plant: Plant;
@@ -11,7 +11,7 @@ export function normalizePlantName(name: string) {
 }
 
 function namesOf(plant: Plant) {
-  return [plant.common_name, plant.scientific_name, ...plant.aka_names];
+  return [plant.common_name, plant.scientific_name, ...plant.aka_names, ...(plant.search_terms ?? [])];
 }
 
 function matchPlant(plant: Plant, query: string): PlantMatch | null {
@@ -20,7 +20,13 @@ function matchPlant(plant: Plant, query: string): PlantMatch | null {
   const normalized = names.map(normalizePlantName);
   const index = normalized.findIndex((name) => name.includes(query));
   if (index === -1) return null;
-  return { plant, alias: index >= 2 ? names[index] : undefined, exact: normalized.includes(query) };
+  const termStart = 2 + plant.aka_names.length;
+  const discovery = plant.search_terms?.some(term => normalizePlantName(term) === query);
+  return {
+    plant,
+    alias: index >= 2 && index < termStart ? names[index] : undefined,
+    exact: !discovery && normalized.slice(0, termStart).includes(query),
+  };
 }
 
 // Allow one insertion, deletion, substitution or adjacent transposition in a longer word.
@@ -77,7 +83,7 @@ export function filterMatches(
     if (color !== 'all' && !plant.flower_colors.includes(color)) return false;
     const status = getDisplaySafetyStatus(plant);
     if (safety === 'safe_only') return status === 'non_toxic';
-    if (safety === 'toxic_only') return status === 'mildly_toxic' || status === 'highly_toxic';
+    if (safety === 'toxic_only') return isToxicStatus(status);
     return true;
   });
   return { visible, hidden: matches.length - visible.length };

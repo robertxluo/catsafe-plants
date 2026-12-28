@@ -150,6 +150,11 @@ async function run() {
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
+  if (process.argv.includes('--local-fixtures')) {
+    const { fixtureCatalog } = await import('./catalog-fixture.mjs');
+    await fixtureCatalog(page, baseUrl);
+    printStep('Using local catalog fixtures');
+  }
   const runtimeErrors = [];
 
   page.on('pageerror', (error) => {
@@ -195,6 +200,11 @@ async function run() {
 
     await page.getByRole('link', { name: 'View evidence' }).click();
     await page.locator('#evidence:focus').waitFor({ timeout: 5000 });
+    await expectVisible(page.locator('#evidence').getByText('How Cat Scout works'), 'methodology');
+    await expectVisible(page.locator('#evidence').getByText(/Sources checked/), 'review date');
+    await page.getByRole('button', { name: 'Report a correction' }).click();
+    await expectVisible(page.getByRole('link', { name: 'Open email draft' }), 'manual draft');
+    await page.getByRole('button', { name: 'Cancel' }).click();
     const shop = page.getByRole('link', { name: /on Amazon/i });
     assertCondition(await shop.evaluate((link) =>
       Boolean(document.querySelector('#evidence')?.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING)
@@ -213,7 +223,7 @@ async function run() {
     await directorySearch.fill('');
     await page.getByRole('button', { name: /^toxic only$/i }).click();
     await page.waitForURL(/[?&]safety=toxic_only(&|$)/);
-    const firstToxicResult = page.getByRole('button', { name: /^Open details for .+, (mildly|highly) toxic$/i }).first();
+    const firstToxicResult = page.getByRole('button', { name: /^Open details for .+, ((mildly|highly) toxic|toxic to cats)$/i }).first();
     await expectVisible(firstToxicResult, 'toxic directory result');
     await firstToxicResult.click();
     await expectVisible(page.getByRole('heading', { name: /safe alternatives/i }), 'safe alternatives section');

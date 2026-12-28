@@ -1,3 +1,4 @@
+import { withReviewedNames } from '@/src/lib/evidence';
 import { withCatalogPhotos } from '@/src/lib/plant-images';
 import type { FlowerColor, Plant, SafetyStatus } from '@/src/lib/plants';
 import { createClient } from '@/src/lib/supabase/client';
@@ -168,7 +169,7 @@ export function mapPlantRow(
   const normalizedSafetyStatus = normalizeSafetyStatus(row.safety_status);
   const safetyStatus = citations.length > 0 ? normalizedSafetyStatus : 'unknown';
 
-  return withCatalogPhotos({
+  return withReviewedNames(withCatalogPhotos({
     id,
     common_name: commonName,
     scientific_name: scientificName,
@@ -181,7 +182,7 @@ export function mapPlantRow(
     toxic_parts: readOptionalString(row.toxic_parts),
     alternatives: alternativesByPlant.get(id) ?? [],
     citations,
-  });
+  }));
 }
 
 export async function loadPlantsFromSupabase(signal?: AbortSignal): Promise<Plant[]> {

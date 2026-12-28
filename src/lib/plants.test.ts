@@ -43,6 +43,7 @@ describe("getStatusLabel", () => {
     ["mildly_toxic", "Mildly Toxic"],
     ["highly_toxic", "Highly Toxic"],
     ["unknown", "Unknown"],
+    ["toxic", "Toxic to cats"],
   ] as const)("maps %s → %s", (status, label) => {
     expect(getStatusLabel(status)).toBe(label);
   });
@@ -50,19 +51,19 @@ describe("getStatusLabel", () => {
 
 describe("getDisplaySafetyStatus", () => {
   it("returns unknown when citations are empty", () => {
-    const result = getDisplaySafetyStatus({
+    const result = getDisplaySafetyStatus({ ...plants[0],
       safety_status: "highly_toxic",
       citations: [],
     });
     expect(result).toBe("unknown");
   });
 
-  it("returns real status when citations exist", () => {
-    const result = getDisplaySafetyStatus({
+  it("rejects an unrelated citation", () => {
+    const result = getDisplaySafetyStatus({ ...plants[0],
       safety_status: "highly_toxic",
       citations: [{ source_name: "ASPCA", source_url: "https://aspca.org" }],
     });
-    expect(result).toBe("highly_toxic");
+    expect(result).toBe("unknown");
   });
 });
 
@@ -85,7 +86,7 @@ describe("profile safety headings", () => {
     expect(getSafetyHeading("highly_toxic")).toBe("Toxicity Alert");
     expect(getSafetyHeading("mildly_toxic")).toBe("Toxicity Alert");
     expect(getSafetyHeading("non_toxic")).toBe("Safety Notes");
-    expect(getSafetyHeading(getDisplaySafetyStatus({ safety_status: "highly_toxic", citations: [] })))
+    expect(getSafetyHeading(getDisplaySafetyStatus({ ...plants[0], safety_status: "highly_toxic", citations: [] })))
       .toBe("Safety Unknown");
   });
 });
@@ -104,11 +105,17 @@ describe("profile evidence boundaries", () => {
     expect(clinicalDetailNotice({ symptoms: null, toxic_parts: null })).toBeNull();
   });
 
-  const safe = {
-    ...plants[0], id: "safe", safety_status: "non_toxic" as const,
-    citations: [{ source_name: "Reference", source_url: "https://example.com" }],
-  };
-  const original = { ...safe, id: "original", alternatives: ["safe", "toxic", "unknown", "removed", "original", "safe"] };
+  function reviewed(id: string, common_name: string, scientific_name: string) {
+    return {
+      ...plants[0], id, common_name, scientific_name, safety_status: "non_toxic" as const,
+      citations: [{
+        source_name: "ASPCA Animal Poison Control - " + common_name,
+        source_url: "https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/" + id,
+      }],
+    };
+  }
+  const safe = reviewed("money-tree", "Money Tree", "Pachira aquatica");
+  const original = { ...plants[0], alternatives: [safe.id, "toxic", "unknown", "removed", plants[0].id, safe.id] };
   const invalid = [
     original,
     { ...safe, id: "toxic", safety_status: "highly_toxic" as const },
@@ -117,8 +124,8 @@ describe("profile evidence boundaries", () => {
   ];
 
   it("checks assigned and supplemental records and excludes the original", () => {
-    const other = { ...safe, id: "extra" };
-    expect(getSafeAlternatives(original, [...invalid, safe, other]).map(p => p.id).sort()).toEqual(["extra", "safe"]);
+    const other = reviewed("areca-palm", "Areca Palm", "Dypsis lutescens");
+    expect(getSafeAlternatives(original, [...invalid, safe, other]).map(p => p.id).sort()).toEqual([other.id, safe.id]);
   });
 
   it("returns no alternatives when the last assigned plant loses evidence", () => {

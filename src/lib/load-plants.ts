@@ -1,3 +1,4 @@
+import { withReviewedNames } from '@/src/lib/evidence';
 import { withCatalogPhotos } from './plant-images';
 import type { Plant } from '@/src/lib/plants';
 import { loadPlantsFromSupabase, SUPABASE_CONFIG_ERROR } from '@/src/lib/supabase/plants';
@@ -16,7 +17,7 @@ function readCatalog(): Plant[] | null {
     if (!cached) return null;
     const { timestamp, plants } = JSON.parse(cached);
     if (Date.now() - timestamp < CACHE_TTL_MS && Array.isArray(plants) && plants.length > 0) {
-      return plants.map(withCatalogPhotos);
+      return plants.map(withCatalogPhotos).map(withReviewedNames);
     }
   } catch {
     // Storage can be unavailable or contain invalid data.

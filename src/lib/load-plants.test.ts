@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { plants } from './plants';
+import { getDisplaySafetyStatus, plants } from './plants';
 
 const fetchPlants = vi.hoisted(() => vi.fn());
 
@@ -9,13 +9,25 @@ vi.mock('./supabase/plants', () => ({
 }));
 
 const key = 'catsafe-plants-data';
-const catalog = plants.slice(0, 2).map((plant, index) => ({ ...plant, id: 'fixture-' + index }));
+const catalog = plants.slice(0, 2).map((plant, index) => ({ ...plant, id: 'fixture-' + index, aka_names: [], search_terms: [] }));
 
 describe('plant catalog recovery', () => {
   beforeEach(() => {
     vi.resetModules();
     fetchPlants.mockReset();
     localStorage.clear();
+  });
+
+  it('removes a stale alias and rejects a changed reference on the first cached render', async () => {
+    const stale = { ...plants[0], id: 'aloe', common_name: 'Aloe', scientific_name: 'Aloe vera',
+      safety_status: 'mildly_toxic', aka_names: ['Cushion Aloe'], search_terms: ['Cushion Aloe'] };
+    localStorage.setItem(key, JSON.stringify({ timestamp: Date.now(), plants: [stale] }));
+    fetchPlants.mockResolvedValueOnce(catalog);
+    const { loadPlants } = await import('./load-plants');
+    const [cached] = await loadPlants('aloe');
+    expect(cached.aka_names).not.toContain('Cushion Aloe');
+    expect(cached.search_terms).toEqual([]);
+    expect(getDisplaySafetyStatus(cached)).toBe('unknown');
   });
 
   it('uses curated photos immediately on a cached visit before the refresh settles', async () => {

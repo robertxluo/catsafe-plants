@@ -1,0 +1,33 @@
+# Cat Scout evidence review · First three records
+
+Reviewed 2026-12-28 against revision `9ca0f27`. This is a recommendation for owner review. No public changes or veterinary sign-off.
+
+**Scope.** Read only the three specified IDs from the configured live plants and citations tables. Their names, scientific scope, 13 stored aliases, safety tiers, clinical fields and named references matched the [SQL seed](../../scripts/sql/seed-mvp-top50-popular.sql). The three stored ASPCA URLs redirect to the corresponding species or genus entries linked below. The [local summary](top50-seed-summary.json) has one inconsistent URL field in this sample. No other plant records were audited. Photo identity was outside this review.
+
+**Proposed standard.** Match the scientific identity and animal first. Record evidence for toxicity separately from evidence for the degree of harm. Require a cat-specific rating or clear evidence of severe outcomes for a severity badge. A pet-wide category alone is weaker evidence. Flag unresolved classification conflicts for review. Multiple alias pages from the same database count as one source.
+
+## Golden Pothos · `golden-pothos`
+
+- **Decision.** Live `mildly_toxic`. Recommend **Toxic to cats · Severity unconfirmed** under the proposed cat-specific standard. Keep in Toxic only and exclude from safe suggestions. No claim that all exposures are severe.
+- **Identity.** [ASPCA Golden Pothos](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/golden-pothos) matches *Epipremnum aureum* and all three aliases. Use Devil’s Ivy for display while retaining the stored Devils Ivy as a spelling variant. Ivy Arum and Taro Vine match directly.
+- **Evidence.** The species entry confirms cat toxicity without a grade. The [2019 ASPCA article](https://www.aspca.org/news/houseplant-safe-your-pets) groups this species under mild toxicity for pets. That is real evidence for the existing tier, but it does not give a separate feline grade. The [2025 ASPCA overview](https://www.aspca.org/news/these-houseplants-can-cause-trouble-your-pets) describes occasional serious effects across a broader group. Neither establishes a precise grade for cats.
+- **Clinical fields.** The stored irritation, drooling, vomiting and swallowing signs resemble the shared animal description. Keep them hidden pending cat-specific review. Insoluble calcium oxalates are the reported agent. Do not label the substance as a plant part.
+- **Correction candidate.** The [summary](top50-seed-summary.json#L4) stores that agent in `source_url`. The [SQL citation](../../scripts/sql/seed-mvp-top50-popular.sql#L89) and live URL are valid. Repair the summary separately after approval. Decide whether a pet-wide grade is sufficient before applying it to other records.
+
+## Spider Plant · `spider-plant`
+
+- **Decision.** Live `non_toxic`. Flag a classification conflict. Under the current unresolved-evidence rule, recommend **Unknown · Evidence incomplete** pending adjudication, temporarily excluding it from both safety filters and all safe suggestions. This is a review hold, not a conclusion that Spider Plant is toxic.
+- **Identity.** [ASPCA Spider Plant](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/spider-plant) matches *Chlorophytum comosum* and Spider Ivy. The [Anthericum Comosum](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/anthericum-comosum), [Walking Anthericum](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/walking-anthericum) and [qualified Ribbon Plant](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/ribbon-plant-chlorophytum-comosum) entries confirm the other three aliases for the same species. Keep the botanical qualifier and preserve choice for ambiguous searches.
+- **Conflict.** The species entry explicitly supports non-toxicity for cats. The [April 2026 ASPCA guide](https://www.aspca.org/news/do-you-know-which-flowers-and-plants-are-toxic-pets-our-experts-explain) also lists this species among safe plants. The [February 2019 ASPCA article](https://www.aspca.org/news/houseplant-safe-your-pets) explicitly calls this species mildly toxic to cats and dogs. The [database guidance](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants) distinguishes general digestive upset from classification. It does not explicitly retract the older description.
+- **Clinical fields and open question.** Both fields are empty. Leave them empty. The newer evidence favors the existing non-toxic label. Decide whether the dedicated species entry plus newer guidance resolves the older conflict, or require further independent confirmation. No missing URL was found.
+
+## Lily · `lily`
+
+- **Decision.** Keep **Highly Toxic** for *Lilium* species. Recommend displaying **True Lily (Lilium)** and retaining Lily as searchable text. A generic search must still present distinct candidates. The assessment applies only to this genus.
+- **Identity.** [ASPCA Lily](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lily) covers the genus. [ASPCA Asian Lily](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/asian-lily) and [Red Lily](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/red-lily) support those two terms within the genus. The [FDA guide](https://www.fda.gov/animal-veterinary/animal-health-literacy/lovely-lilies-and-curious-cats-dangerous-combination) places Easter Lily, Japanese Show Lily, Rubrum Lily and Stargazer Lily in *Lilium*. Keep all six as search aids. They are examples within the group, not interchangeable species names. A color alone cannot establish identity.
+- **Evidence and clinical fields.** ASPCA specifically identifies kidney failure in cats. FDA documents potentially fatal kidney injury from small exposures. That supports the high tier and warrants adding FDA as a secondary reference. FDA describes risk across plant parts, including pollen, while the responsible substance remains unidentified. The live parts field is empty. Keep raw clinical fields hidden and avoid inferring a chemical name.
+- **Open question.** Approve the clearer group name and supporting FDA citation. No severity conflict found. Do not extend this label to every plant whose name contains “lily”.
+
+## Checkpoint
+
+Owner review is required before the remaining 55. No data, UI, filters or recommendation pools have been changed. The two policy decisions are the threshold for cat-specific severity and how to resolve contradictory classifications from the same publisher.

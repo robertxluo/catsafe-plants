@@ -1,0 +1,658 @@
+{
+  "golden-pothos": {
+    "name": "Golden Pothos",
+    "scientific": "Epipremnum aureum",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Devil’s Ivy",
+      "Ivy Arum",
+      "Taro Vine"
+    ],
+    "terms": []
+  },
+  "snake-plant": {
+    "name": "Snake Plant",
+    "scientific": "Sansevieria trifasciata",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Golden Bird’s Nest",
+      "Mother-in-Law’s Tongue"
+    ],
+    "terms": []
+  },
+  "swiss-cheese-plant": {
+    "name": "Swiss Cheese Plant",
+    "scientific": "Monstera deliciosa",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Ceriman",
+      "Cutleaf Philodendron",
+      "Hurricane Plant",
+      "Mexican Breadfruit"
+    ],
+    "terms": []
+  },
+  "heartleaf-philodendron": {
+    "name": "Heartleaf Philodendron",
+    "scientific": "Philodendron hederaceum",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Cordatum"
+    ],
+    "terms": []
+  },
+  "peace-lily": {
+    "name": "Peace Lily",
+    "scientific": "Spathiphyllum",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": [
+      "Mauna Loa Peace Lily"
+    ]
+  },
+  "spider-plant": {
+    "name": "Spider Plant",
+    "scientific": "Chlorophytum comosum",
+    "stored": "non_toxic",
+    "decision": "unknown",
+    "aliases": [
+      "Anthericum Comosum",
+      "Ribbon Plant (Chlorophytum Comosum)",
+      "Spider Ivy",
+      "Walking Anthericum"
+    ],
+    "terms": []
+  },
+  "dracaena": {
+    "name": "Dracaena",
+    "scientific": "Dracaena spp.",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": [
+      "Ribbon Plant"
+    ]
+  },
+  "money-tree": {
+    "name": "Money Tree",
+    "scientific": "Pachira aquatica",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Guiana Chestnut",
+      "Malabar Chestnut",
+      "Saba Nut"
+    ],
+    "terms": []
+  },
+  "corn-plant": {
+    "name": "Corn Plant",
+    "scientific": "Dracaena fragrans",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Cornstalk Plant"
+    ],
+    "terms": []
+  },
+  "chinese-evergreen": {
+    "name": "Chinese Evergreen",
+    "scientific": "Aglaonema modestum",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": [
+      "Aglaonema",
+      "Philippine Evergreen"
+    ]
+  },
+  "english-ivy": {
+    "name": "English Ivy",
+    "scientific": "Hedera helix",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Branching Ivy",
+      "California Ivy",
+      "Glacier Ivy",
+      "Hahn's Self Branching English Ivy",
+      "Needlepoint Ivy",
+      "Sweetheart Ivy"
+    ],
+    "terms": []
+  },
+  "jade-plant": {
+    "name": "Jade Plant",
+    "scientific": "Crassula argentea",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": []
+  },
+  "calathea": {
+    "name": "Calathea",
+    "scientific": "Calathea spp.",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [],
+    "terms": []
+  },
+  "parlor-palm": {
+    "name": "Parlor Palm",
+    "scientific": "Chamaedorea elegans",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Bamboo Palm",
+      "Collinia Elegans",
+      "Good Luck Palm"
+    ],
+    "terms": [
+      "Chamaedorea"
+    ]
+  },
+  "areca-palm": {
+    "name": "Areca Palm",
+    "scientific": "Dypsis lutescens",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Golden Butterfly Palm",
+      "Yellow Palm"
+    ],
+    "terms": []
+  },
+  "majesty-palm": {
+    "name": "Majesty Palm",
+    "scientific": "Ravenea rivularis",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Majestic Palm"
+    ],
+    "terms": [
+      "Ravenea Palm"
+    ]
+  },
+  "bamboo-palm": {
+    "name": "Bamboo Palm",
+    "scientific": "Chamaedorea elegans",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Collinia Elegans",
+      "Good Luck Palm",
+      "Neanthe Bella Palm"
+    ],
+    "terms": [
+      "Chamaedorea"
+    ]
+  },
+  "boston-fern": {
+    "name": "Boston Fern",
+    "scientific": "Nephrolepis exalta bostoniensis",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [],
+    "terms": []
+  },
+  "christmas-cactus": {
+    "name": "Christmas Cactus",
+    "scientific": "Schlumbergera bridgesii",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [],
+    "terms": []
+  },
+  "aloe": {
+    "name": "Aloe",
+    "scientific": "Aloe vera",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Barbados Aloe",
+      "True Aloe"
+    ],
+    "terms": []
+  },
+  "kalanchoe": {
+    "name": "Kalanchoe",
+    "scientific": "Kalanchoe spp",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": [
+      "Chandelier Plant",
+      "Devil's Backbone",
+      "Mother of Millions",
+      "Mother-In-Law Plant"
+    ]
+  },
+  "schefflera": {
+    "name": "Schefflera",
+    "scientific": "Schefflera",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Octopus Tree"
+    ],
+    "terms": []
+  },
+  "yucca": {
+    "name": "Yucca",
+    "scientific": "Yucca spp.",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": [
+      "Spineless Yucca"
+    ]
+  },
+  "dieffenbachia": {
+    "name": "Dieffenbachia",
+    "scientific": "Dieffenbachia",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Dumbcane"
+    ],
+    "terms": []
+  },
+  "madagascar-dragon-tree": {
+    "name": "Madagascar Dragon Tree",
+    "scientific": "Dracaena marginata",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Red-Marginated Dracaena",
+      "Straight-Margined Dracaena"
+    ],
+    "terms": []
+  },
+  "satin-pothos": {
+    "name": "Satin Pothos",
+    "scientific": "Scindapsus pictus",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": []
+  },
+  "baby-rubber-plant": {
+    "name": "Baby Rubber Plant",
+    "scientific": "Peperomia obtusifolia",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "American Rubber Plant",
+      "Blunt Leaf Peperomia",
+      "Pepper Face"
+    ],
+    "terms": []
+  },
+  "emerald-ripple-peperomia": {
+    "name": "Emerald Ripple Peperomia",
+    "scientific": "Peperomia caperata",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Green Ripple Peperomia",
+      "Little Fantasy Peperomia",
+      "Metallic Peperomia",
+      "Silver Heart"
+    ],
+    "terms": []
+  },
+  "prayer-plant": {
+    "name": "Prayer Plant",
+    "scientific": "Calathea insignis",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Caeroba",
+      "Red Veined Prayer"
+    ],
+    "terms": [
+      "Maranta"
+    ]
+  },
+  "flamingo-flower": {
+    "name": "Flamingo Flower",
+    "scientific": "Anthurium scherzeranum",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Oilcloth Flower",
+      "Painter’s Palette",
+      "Pigtail Plant",
+      "Tail Flower"
+    ],
+    "terms": []
+  },
+  "phalaenopsis-orchid": {
+    "name": "Phalaenopsis Orchid",
+    "scientific": "Phalaenopsis sp.",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Moth Orchid"
+    ],
+    "terms": []
+  },
+  "dancing-doll-orchid": {
+    "name": "Dancing Doll Orchid",
+    "scientific": "Oncidium flexuosum",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [],
+    "terms": []
+  },
+  "african-violet": {
+    "name": "African Violet",
+    "scientific": "Saintpaulia spp.",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [],
+    "terms": [
+      "Kenya Violet"
+    ]
+  },
+  "blushing-bromeliad": {
+    "name": "Blushing Bromeliad",
+    "scientific": "Neoregalia spp.",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Aregelia",
+      "Crimson Cup",
+      "Ossifragi Vase"
+    ],
+    "terms": [
+      "Neoregelia"
+    ]
+  },
+  "hibiscus": {
+    "name": "Hibiscus",
+    "scientific": "Hibiscus syriacus",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Rose of Sharon"
+    ],
+    "terms": [
+      "Rose of China",
+      "Hibiscus"
+    ],
+    "display": "Rose of Sharon (Hibiscus)"
+  },
+  "gerber-daisy": {
+    "name": "Gerber Daisy",
+    "scientific": "Gerbera jamesonii",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Barberton Daisy"
+    ],
+    "terms": [
+      "African Daisy"
+    ]
+  },
+  "begonia": {
+    "name": "Begonia",
+    "scientific": "Begonia spp.",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": [
+      "Elephant-Ear Begonia",
+      "Iron Cross Begonia",
+      "Mapleleaf Begonia",
+      "Metallic Leaf Begonia",
+      "Peace Begonia",
+      "Pink Pearl"
+    ]
+  },
+  "chrysanthemum": {
+    "name": "Chrysanthemum",
+    "scientific": "Chrysanthemum spp.",
+    "stored": "mildly_toxic",
+    "decision": "mildly_toxic",
+    "aliases": [
+      "Mum"
+    ],
+    "terms": []
+  },
+  "cyclamen": {
+    "name": "Cyclamen",
+    "scientific": "Cyclamen spp",
+    "stored": "highly_toxic",
+    "decision": "highly_toxic",
+    "aliases": [
+      "Sowbread"
+    ],
+    "terms": []
+  },
+  "amaryllis": {
+    "name": "Amaryllis",
+    "scientific": "Amaryllis spp.",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": [
+      "Amaryllis",
+      "Naked Lady"
+    ]
+  },
+  "tulip": {
+    "name": "Tulip",
+    "scientific": "Tulipa spp.",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": [
+      "Garden Tulip"
+    ]
+  },
+  "hyacinth": {
+    "name": "Hyacinth",
+    "scientific": "Hyacinthus orientalis",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Garden Hyacinth"
+    ],
+    "terms": []
+  },
+  "daffodil": {
+    "name": "Daffodil",
+    "scientific": "Narcissus spp",
+    "stored": "highly_toxic",
+    "decision": "highly_toxic",
+    "aliases": [
+      "Narcissus"
+    ],
+    "terms": [
+      "Paper White"
+    ]
+  },
+  "lily": {
+    "name": "Lily",
+    "scientific": "Lilium species",
+    "stored": "highly_toxic",
+    "decision": "highly_toxic",
+    "aliases": [],
+    "terms": [
+      "Asian Lily",
+      "Easter Lily",
+      "Japanese Show Lily",
+      "Red Lily",
+      "Rubrum Lily",
+      "Stargazer Lily",
+      "Lily"
+    ],
+    "display": "True Lily (Lilium)"
+  },
+  "cast-iron-plant": {
+    "name": "Cast Iron Plant",
+    "scientific": "Aspidistra elatior",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Bar Room Plant"
+    ],
+    "terms": [
+      "Aspidistra"
+    ]
+  },
+  "aluminum-plant": {
+    "name": "Aluminum Plant",
+    "scientific": "Pilea cadieri",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Watermelon Pilea"
+    ],
+    "terms": []
+  },
+  "friendship-plant": {
+    "name": "Friendship Plant",
+    "scientific": "Pilea involucrata",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Panamiga"
+    ],
+    "terms": []
+  },
+  "polka-dot-plant": {
+    "name": "Polka Dot Plant",
+    "scientific": "Hypoestes phyllostachya",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Freckle Face",
+      "Pink Splash"
+    ],
+    "terms": [
+      "Baby’s Tears"
+    ]
+  },
+  "nerve-plant": {
+    "name": "Nerve Plant",
+    "scientific": "Fittonia verschaffeltii",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Mosaic Plant"
+    ],
+    "terms": [
+      "Fittonia"
+    ]
+  },
+  "asparagus-fern": {
+    "name": "Asparagus Fern",
+    "scientific": "Asparagus densiflorus cv sprengeri",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Sprengeri Fern"
+    ],
+    "terms": []
+  },
+  "rose": {
+    "name": "Rose",
+    "scientific": "Rosa Species",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [],
+    "terms": [
+      "Garden Rose",
+      "Florist Rose"
+    ]
+  },
+  "carnation": {
+    "name": "Carnation",
+    "scientific": "Dianthus caryophyllus",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Pinks",
+      "Wild Carnation"
+    ],
+    "terms": [
+      "Sweet William"
+    ]
+  },
+  "peruvian-lily": {
+    "name": "Peruvian Lily",
+    "scientific": "Alstroemeria",
+    "stored": "non_toxic",
+    "decision": "unknown",
+    "aliases": [
+      "Lily of the Incas",
+      "Princess Lily"
+    ],
+    "terms": [
+      "Alstromeria"
+    ]
+  },
+  "sunflower": {
+    "name": "Sunflower",
+    "scientific": "Helianthus angustifolius",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [],
+    "terms": [
+      "Sunflower"
+    ],
+    "display": "Swamp Sunflower"
+  },
+  "hydrangea": {
+    "name": "Hydrangea",
+    "scientific": "Hydrangea arborescens",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [
+      "Hills of Snow",
+      "Seven Bark"
+    ],
+    "terms": [
+      "Hortensia"
+    ]
+  },
+  "common-snapdragon": {
+    "name": "Common Snapdragon",
+    "scientific": "Antirrhinum majus",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Garden Snapdragon"
+    ],
+    "terms": []
+  },
+  "peony": {
+    "name": "Peony",
+    "scientific": "Paeonis officinalis",
+    "stored": "mildly_toxic",
+    "decision": "toxic",
+    "aliases": [],
+    "terms": [
+      "Garden Peony",
+      "Common Garden Peony"
+    ]
+  },
+  "babys-breath": {
+    "name": "Baby's Breath",
+    "scientific": "Gypsophila elegans",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Maidens Breath"
+    ],
+    "terms": []
+  }
+}

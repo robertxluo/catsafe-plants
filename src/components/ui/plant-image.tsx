@@ -3,13 +3,13 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { Leaf } from 'lucide-react';
-import type { SafetyStatus } from '@/src/lib/plants';
+import type { DisplayStatus } from '@/src/lib/plants';
 import { getStatusColor } from '@/src/lib/plants';
 
 interface PlantImageProps {
   src: string | null;
   alt: string;
-  status: SafetyStatus;
+  status: DisplayStatus;
   fallbackLabel?: string;
   className?: string;
   imageClassName?: string;

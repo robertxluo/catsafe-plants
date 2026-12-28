@@ -1,7 +1,9 @@
+import Link from 'next/link';
+import { inbox } from '@/src/lib/corrections';
 import Image from 'next/image';
 import { Mail } from 'lucide-react';
 
-export const PLANT_REQUEST_HREF = 'mailto:robertluo.dev@gmail.com?subject=Cat%20Scout%20-%20Plant%20Request';
+export const PLANT_REQUEST_HREF = 'mailto:' + inbox + '?subject=Cat%20Scout%20-%20Plant%20Request';
 
 interface SiteFooterProps {
   showRequest?: boolean;
@@ -31,7 +33,8 @@ export function SiteFooter({ showRequest = true }: SiteFooterProps) {
           <Image src="/icon.svg" alt="" width={14} height={14} className="size-6" aria-hidden="true" />
           For cat owners, by a cat lover.
         </p>
-        <div>
+        <div className="flex flex-wrap justify-center gap-x-5">
+          <Link href="/how-it-works" className="inline-flex min-h-11 items-center text-sm text-moss underline underline-offset-4 hover:text-scout">How Cat Scout works</Link>
           <a href="/plant-photos/credits.html" className="inline-flex min-h-11 items-center rounded-md text-sm text-moss underline underline-offset-4 hover:text-scout">
             Photo credits
           </a>
