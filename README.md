@@ -34,6 +34,14 @@ Cat Scout helps cat owners quickly verify whether common houseplants are safe fo
 - `npm run smoke:deploy -- --base-url=<url>` -> browser smoke check for deploy URLs
 - `SMOKE_BASE_URL=http://localhost:3000 node scripts/check-scout.mjs` checks the header mascot at phone and desktop sizes in Chromium. Append `--webkit` for WebKit. The script uses an empty catalog fixture and checks hover, return to rest and reduced motion.
 
+## Plant search
+
+Home and directory search use `src/lib/plant-search.ts` to match common names, botanical names and aliases. If no name matches, the app can suggest up to three catalog terms. It checks common English plurals and a single edit or adjacent letter swap in one word of at least four characters. Direct matches take priority.
+
+Choosing a correction searches again. Open a profile by selecting a result explicitly, even when a correction yields only one plant. On the homepage, use the arrow keys and Enter to choose a visible result. Scrolling past the highlight clears it. Changes to capitalization, spacing or punctuation that preserve the corrected name still require selection. A directly typed, unique exact match also supports Enter. In the directory, **Show all matches** clears safety and color filters while retaining the query.
+
+Run `npm run test:run` for matching and filter cases. The browser smoke check uses the seeded Monstera and lily records to exercise correction confirmation and hidden matches.
+
 ## Curated plant photos
 
 The app serves 174 photos from `public/plant-photos` for all 58 current plant IDs. The order in `src/lib/plant-photos.json` controls the gallery and the first file is the primary. Both fresh Supabase records and existing browser caches use the same mapping. Unlisted plants can use other catalog sources or the built-in placeholder. The app skips Wikimedia image URLs.

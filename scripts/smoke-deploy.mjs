@@ -61,11 +61,57 @@ async function expectVisible(locator, description) {
 }
 
 async function findHomeQueryWithResults(page, searchInput) {
+  // Wait for the catalog to hydrate before clicking the server-rendered field.
+  await expectVisible(page.locator('main button:has(img)'), 'populated home catalog');
   await searchInput.click();
   await expectVisible(page.getByText('Quick suggestions'), 'home quick suggestions');
   const suggestion = page.getByRole('option').filter({ hasNotText: /evidence incomplete/i }).first();
   await expectVisible(suggestion, 'plant suggestion with evidence');
   return (await suggestion.innerText()).split('\n')[0].trim();
+}
+
+async function checkSuggestedSearch(page, input, query, correction, result) {
+  await input.fill(query);
+  const suggestion = page.getByRole('button', { name: `Search for “${correction}”` });
+  await expectVisible(suggestion, 'suggested search');
+  const originalUrl = page.url();
+  await input.press('Enter');
+  assertCondition(await suggestion.isVisible() && (await input.inputValue()) === query, 'Enter accepted a guess.');
+  await suggestion.click();
+  await expectVisible(result, 'results for the confirmed spelling');
+  await input.press('Enter');
+  assertCondition(
+    (await input.inputValue()) === correction && new URL(page.url()).pathname === new URL(originalUrl).pathname,
+    'A suggested search opened a profile without a plant selection.'
+  );
+}
+
+async function checkHiddenSelection(page, input) {
+  const options = page.getByRole('option');
+  await checkSuggestedSearch(page, input, 'plants', 'plant', options.first());
+  await input.press('ArrowDown');
+  assertCondition(await input.getAttribute('aria-activedescendant'), 'ArrowDown did not highlight a plant.');
+  await options.last().scrollIntoViewIfNeeded();
+  await input.press('Enter');
+  assertCondition((await input.inputValue()) === 'plant', 'Enter opened a hidden plant.');
+  assertCondition(!(await input.getAttribute('aria-activedescendant')), 'A hidden plant stayed selected.');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  assertCondition((await input.inputValue()) === 'plant', 'Search opened a hidden plant.');
+}
+
+async function checkEquivalentEdit(page, input) {
+  const result = page.getByRole('option').filter({ hasText: /monstera deliciosa/i });
+  await checkSuggestedSearch(page, input, 'monstera delicosa', 'monstera deliciosa', result);
+  await input.press('End');
+  await input.press('Space');
+  await expectVisible(result, 'corrected result after a trailing space');
+  await input.press('Enter');
+  assertCondition((await input.inputValue()) === 'monstera deliciosa ', 'A space bypassed confirmation.');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  assertCondition(await result.isVisible(), 'Search opened the corrected plant without a selection.');
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await page.waitForURL('**/plants/swiss-cheese-plant**', { timeout: 10000 });
 }
 
 async function openHomeSearchResult(page, searchInput, query) {
@@ -114,6 +160,12 @@ async function run() {
     await searchInput.fill('zzzxqvnotplant987');
     await expectVisible(page.getByText(/no plants found/i), 'home empty-state message');
 
+    printStep('Checking confirmation after scrolling or editing a suggested search');
+    await checkHiddenSelection(page, searchInput);
+    await checkEquivalentEdit(page, searchInput);
+    await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    await findHomeQueryWithResults(page, searchInput);
+
     printStep('Checking home happy-path detail navigation');
     await openHomeSearchResult(page, searchInput, searchableQuery);
     console.log(`[smoke] Opened detail from query "${searchableQuery}".`);
@@ -123,6 +175,14 @@ async function run() {
     printStep('Checking directory filter and toxic-detail alternatives');
     await page.goto(buildUrl(baseUrl, '/plants'), { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('h1:has-text("Plant Directory")', { timeout: 45000 });
+    const directorySearch = page.getByRole('searchbox', { name: 'Search plant directory' });
+    await checkSuggestedSearch(page, directorySearch, 'lilies', 'lily',
+      page.getByRole('status').filter({ hasText: /matching "lily"/i }));
+    await page.getByRole('button', { name: 'Safe only', exact: true }).click();
+    await page.getByRole('button', { name: 'Show all matches' }).click();
+    await page.waitForURL('**/plants?q=lily');
+    assertCondition((await directorySearch.inputValue()) === 'lily', 'Clearing filters lost the search.');
+    await directorySearch.fill('');
     await page.getByRole('button', { name: /^toxic only$/i }).click();
     await page.waitForURL(/[?&]safety=toxic_only(&|$)/);
     const firstToxicResult = page.getByRole('button', { name: /^Open details for .+, (mildly|highly) toxic$/i }).first();

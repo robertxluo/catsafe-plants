@@ -118,7 +118,7 @@ describe('background catalog refresh', () => {
     localStorage.setItem(key, JSON.stringify({ timestamp: Date.now(), plants: catalog }));
   });
 
-  it('cancels a pending refresh on page exit and preserves cached data', async () => {
+  it.each(['beforeunload', 'pagehide'])('cancels a pending refresh on %s and preserves cached data', async (event) => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       fetchPlants.mockImplementationOnce((signal: AbortSignal) => new Promise((_, reject) => {
@@ -127,7 +127,7 @@ describe('background catalog refresh', () => {
       const { loadPlants } = await import('./load-plants');
       expect(await loadPlants()).toEqual(catalog);
       const signal = fetchPlants.mock.calls[0][0];
-      window.dispatchEvent(new Event('pagehide'));
+      window.dispatchEvent(new Event(event));
       expect(signal.aborted).toBe(true);
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(log).not.toHaveBeenCalled();

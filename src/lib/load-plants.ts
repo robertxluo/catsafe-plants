@@ -59,11 +59,16 @@ export async function loadPlants(requiredId?: string): Promise<Plant[]> {
     // An outgoing document no longer needs its speculative refresh.
     const controller = new AbortController();
     const cancel = () => controller.abort();
+    // WebKit can reject fetches during navigation before pagehide fires.
+    window.addEventListener('beforeunload', cancel, { once: true });
     window.addEventListener('pagehide', cancel, { once: true });
     inFlight = refreshCatalog(controller.signal);
     void inFlight.catch((error) => {
       if (!controller.signal.aborted) console.error(error);
-    }).finally(() => window.removeEventListener('pagehide', cancel));
+    }).finally(() => {
+      window.removeEventListener('beforeunload', cancel);
+      window.removeEventListener('pagehide', cancel);
+    });
   }
   return catalog;
 }

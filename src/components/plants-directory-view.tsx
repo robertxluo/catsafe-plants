@@ -8,7 +8,9 @@ import { getDisplaySafetyStatus, getStatusLabel, hasIncompleteEvidence } from '@
 import { loadPlants } from '@/src/lib/load-plants';
 import { buildDirectoryHref, buildPlantDetailHref, getDirectoryPosition, setDirectoryPosition } from '@/src/lib/plant-detail-navigation';
 import { ScrollToTop } from '@/src/components/ui/scroll-to-top';
-import { SiteFooter } from '@/src/components/ui/site-footer';
+import { filterMatches, searchPlants } from '@/src/lib/plant-search';
+import { COMPARE_PLANTS, MatchAlias, SearchRecovery } from '@/src/components/ui/plant-search-feedback';
+import { PLANT_REQUEST_HREF, SiteFooter } from '@/src/components/ui/site-footer';
 import { SiteHeader } from '@/src/components/ui/site-header';
 import { SafetyBadge } from '@/src/components/ui/safety-badge';
 import { PlantImage } from '@/src/components/ui/plant-image';
@@ -112,7 +114,6 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
   const [searchInput, setSearchInput] = useState(committedQuery);
   const deferredSearchInput = useDeferredValue(searchInput);
   const activeSearchQuery = deferredSearchInput.trim();
-  const normalizedDeferredQuery = activeSearchQuery.toLowerCase();
   const [pending, startNavigation] = useTransition();
   const filterToggle = useRef<HTMLButtonElement>(null);
   const currentDirectoryUrl = searchParamsString ? pathname + '?' + searchParamsString : pathname;
@@ -202,10 +203,13 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
     return () => window.removeEventListener('popstate', restoreSearch);
   }, []);
 
-  function submitSearch(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
+  function focusResults() {
     resultsRef.current?.focus({ preventScroll: true });
     resultsRef.current?.scrollIntoView({ block: 'start' });
+  }
+
+  function submitSearch(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter' && !event.nativeEvent.isComposing) focusResults();
   }
 
   function clearRefinements() {
@@ -216,28 +220,29 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
     document.getElementById('directory-search')?.scrollIntoView({ block: 'center' });
   }
 
-  const filteredPlants = useMemo(() => {
-    return plants.filter((plant) => {
-      const matchesSearch =
-        normalizedDeferredQuery.length === 0
-          ? true
-          : plant.common_name.toLowerCase().includes(normalizedDeferredQuery) ||
-            plant.scientific_name.toLowerCase().includes(normalizedDeferredQuery) ||
-            plant.aka_names.some((alias) => alias.toLowerCase().includes(normalizedDeferredQuery));
-      const displaySafetyStatus = getDisplaySafetyStatus(plant);
-      const matchesSafety =
-        safetyFilter === 'all'
-          ? true
-          : safetyFilter === 'safe_only'
-            ? displaySafetyStatus === 'non_toxic'
-            : displaySafetyStatus === 'mildly_toxic' || displaySafetyStatus === 'highly_toxic';
-      const matchesFlowerColor = flowerColorFilter === 'all' ? true : plant.flower_colors.includes(flowerColorFilter);
-      return matchesSearch && matchesSafety && matchesFlowerColor;
-    });
-  }, [flowerColorFilter, normalizedDeferredQuery, plants, safetyFilter]);
+  function showAllMatches() {
+    const href = buildDirectoryHref('', 'q', searchInput.trim());
+    window.history.replaceState(null, '', href);
+    resultsRef.current?.focus({ preventScroll: true });
+  }
 
+  function applySuggestion(term: string) {
+    search(term);
+    focusResults();
+  }
+
+  const { matches, suggestions } = useMemo(
+    () => searchPlants(plants, activeSearchQuery),
+    [plants, activeSearchQuery]
+  );
+  const { visible: filteredPlants, hidden } = useMemo(
+    () => filterMatches(matches, safetyFilter, flowerColorFilter),
+    [matches, safetyFilter, flowerColorFilter]
+  );
+  const hiddenCount = activeSearchQuery ? hidden : 0;
+  const noNameMatch = plants.length > 0 && matches.length === 0;
   const sortedFilteredPlants = useMemo(
-    () => [...filteredPlants].sort(comparePlantsForDirectory),
+    () => [...filteredPlants].sort((a, b) => comparePlantsForDirectory(a.plant, b.plant)),
     [filteredPlants]
   );
 
@@ -528,8 +533,29 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
 
               <div ref={resultsRef} tabIndex={-1} className="scroll-mt-20 mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p role="status" className="break-words text-sm font-medium text-scout">{resultsStatusLabel}</p>
-                  <p className="text-xs text-moss">Choose a plant to see safety details and sources.</p>
+                  <p role="status" className="text-sm font-medium text-scout [overflow-wrap:anywhere]">
+                    {resultsStatusLabel}
+                    {hiddenCount > 0 && (
+                      <span className="block text-moss">
+                        Filters hide {hiddenCount} of {matches.length} {matches.length === 1 ? 'match' : 'matches'}.
+                      </span>
+                    )}
+                  </p>
+                  {filteredPlants.length > 0 && (
+                    <p className="text-xs text-moss">
+                      {activeSearchQuery && matches.length > 1 ? COMPARE_PLANTS : 'Choose a plant to see safety details and sources.'}
+                    </p>
+                  )}
+                  {hiddenCount > 0 && (
+                    <button
+                      type="button"
+                      disabled={pending || deferredSearchInput !== searchInput}
+                      onClick={showAllMatches}
+                      className="mt-2 min-h-11 cursor-pointer rounded-full border border-scout/30 bg-white px-4 text-sm font-medium text-scout hover:bg-emerald-50 focus-visible:outline-2"
+                    >
+                      Show all matches
+                    </button>
+                  )}
                 </div>
                 {totalPages > 1 ? (
                   <p className="text-sm text-moss">
@@ -538,7 +564,13 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
                 ) : null}
               </div>
 
-              {filteredPlants.length === 0 ? (
+              {noNameMatch && deferredSearchInput === searchInput && (
+                <section className="botanical-card rounded-[1.7rem]">
+                  <SearchRecovery suggestions={suggestions} onSuggestion={applySuggestion} />
+                </section>
+              )}
+
+              {!activeSearchQuery && !filteredPlants.length && (
                 <section className="botanical-card rounded-[1.7rem] p-6 text-center">
                   <p className="text-sm text-moss">No plants match your current search and filter selections.</p>
                   <button
@@ -549,10 +581,12 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
                     Reset filters
                   </button>
                 </section>
-              ) : (
+              )}
+
+              {filteredPlants.length > 0 && (
                 <>
                   <section aria-label="Plant directory results" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-5 lg:grid-cols-3">
-                    {visiblePlants.map((plant, index) => {
+                    {visiblePlants.map(({ plant, alias }, index) => {
                       const displaySafetyStatus = getDisplaySafetyStatus(plant);
                       const isEvidenceIncomplete = hasIncompleteEvidence(plant);
                       return (
@@ -572,6 +606,7 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
                             setNavigatingId(plant.id);
                             startNavigation(() => router.push(buildPlantDetailHref(plant.id, currentDirectoryUrl)));
                           }}
+                          aria-describedby={`plant-names-${plant.id}`}
                           aria-label={`Open details for ${plant.common_name}, ${getStatusLabel(displaySafetyStatus)}`}
                           className="group relative botanical-card-strong flex h-full cursor-pointer flex-col overflow-hidden rounded-[1.6rem] p-4 text-left transition-all duration-200 motion-safe:hover:-translate-y-1 hover:border-emerald-200 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-safe:active:scale-[0.97]"
                         >
@@ -596,13 +631,14 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
                           />
                           <div className="flex w-full flex-1 flex-col px-1 pb-1">
                             <div className="flex items-start justify-between gap-3">
-                              <div className="min-w-0">
-                                <div className="truncate font-display text-2xl font-medium leading-tight tracking-tight text-scout">
+                              <div id={`plant-names-${plant.id}`} className="min-w-0 [overflow-wrap:anywhere]">
+                                <div className="font-display text-2xl font-medium leading-tight tracking-tight text-scout">
                                   {plant.common_name}
                                 </div>
-                                <div className="mt-1 truncate text-xs italic text-moss sm:text-sm">
+                                <div className="mt-1 text-xs italic text-moss sm:text-sm">
                                   {plant.scientific_name}
                                 </div>
+                                <MatchAlias alias={alias} />
                               </div>
                               <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-moss transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 group-hover:text-moss" />
                             </div>
@@ -646,7 +682,7 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
                             </button>
                           ) : (
                             <a
-                              href="mailto:robertluo.dev@gmail.com?subject=Cat%20Scout%20-%20Plant%20Request"
+                              href={PLANT_REQUEST_HREF}
                               className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-moss hover:text-emerald-800 transition-colors group"
                             >
                               Request a plant 
@@ -690,7 +726,7 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
             </>
           ) : null}
         </main>
-        <SiteFooter />
+        <SiteFooter showRequest={!noNameMatch && !hiddenCount} />
 
         {/* Sticky mobile search bar */}
         {isPhoneViewport && (

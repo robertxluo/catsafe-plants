@@ -1,22 +1,28 @@
 import Image from 'next/image';
 import { Mail } from 'lucide-react';
 
-export function SiteFooter() {
+export const PLANT_REQUEST_HREF = 'mailto:robertluo.dev@gmail.com?subject=Cat%20Scout%20-%20Plant%20Request';
+
+interface SiteFooterProps {
+  showRequest?: boolean;
+}
+
+export function SiteFooter({ showRequest = true }: SiteFooterProps) {
   return (
     <footer className="mx-auto w-full max-w-6xl px-4 pb-12 pt-16 sm:px-6 sm:pt-20 animate-fade-up-soft motion-reduce:animate-none">
       <div className="border-t border-stone-200 pt-8 text-center">
-        
-        {/* Request Plant Section */}
-        <div className="mb-10 flex flex-col items-center justify-center gap-3">
-          <p className="text-[14px] font-medium text-slate-700 sm:text-[15px]">Can&apos;t find the plant you&apos;re looking for?</p>
-          <a
-            href="mailto:robertluo.dev@gmail.com?subject=Cat%20Scout%20-%20Plant%20Request"
-            className="group flex min-h-11 items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-[13px] font-medium text-scout shadow-sm transition-colors hover:bg-scout hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-5 sm:text-[14px]"
-          >
-            <Mail className="h-4 w-4 motion-safe:transition-transform group-hover:-rotate-12" />
-            Request a plant
-          </a>
-        </div>
+        {showRequest && (
+          <div className="mb-10 flex flex-col items-center justify-center gap-3">
+            <p className="text-[14px] font-medium text-slate-700 sm:text-[15px]">Can&apos;t find the plant you&apos;re looking for?</p>
+            <a
+              href={PLANT_REQUEST_HREF}
+              className="group flex min-h-11 items-center justify-center gap-2 rounded-full border border-stone-200 bg-white px-4 text-[13px] font-medium text-scout shadow-sm transition-colors hover:bg-scout hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 sm:px-5 sm:text-[14px]"
+            >
+              <Mail className="h-4 w-4 motion-safe:transition-transform group-hover:-rotate-12" />
+              Request a plant
+            </a>
+          </div>
+        )}
 
         <p className="text-slate-600 text-[13px] sm:text-[14px] leading-relaxed">
           Safety guidance is informational and should not replace professional veterinary advice.

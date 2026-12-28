@@ -35,6 +35,10 @@ describe('directory browsing', () => {
     expect(buildDirectoryHref('?page=2', 'page', '1')).toBe('/plants');
   });
 
+  it('reveals all matches at page one with the original search spelling', () => {
+    expect(buildDirectoryHref('', 'q', "Devil's Ivy")).toBe('/plants?q=Devil%27s+Ivy');
+  });
+
   it('falls back to the directory for an unrelated return destination', () => {
     expect(sanitizeReturnTo('//example.com/plants')).toBe('/plants');
     expect(sanitizeReturnTo('/other')).toBe('/plants');

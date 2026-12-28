@@ -9,6 +9,8 @@ import type { Plant } from '@/src/lib/plants';
 import { getDisplaySafetyStatus, hasIncompleteEvidence } from '@/src/lib/plants';
 import { setDirectoryPosition } from '@/src/lib/plant-detail-navigation';
 import { loadPlants } from '@/src/lib/load-plants';
+import { normalizePlantName, searchPlants } from '@/src/lib/plant-search';
+import { COMPARE_PLANTS, MatchAlias, SearchRecovery } from '@/src/components/ui/plant-search-feedback';
 import { SiteFooter } from '@/src/components/ui/site-footer';
 import { SafetyBadge } from '@/src/components/ui/safety-badge';
 import { PlantImage } from '@/src/components/ui/plant-image';
@@ -75,12 +77,14 @@ function HomeHeader({ searchOpen, onBrowse, pending, loading }: HomeHeaderProps)
 export function HomeView({ onSelectPlant }: HomeViewProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useRef<HTMLDivElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
   const searchScrollTop = useRef<number | null>(null);
   const listboxId = 'home-search-results-listbox';
 
   const [plants, setPlants] = useState<Plant[]>([]);
   const [query, setQuery] = useState('');
+  const [suggestedTerm, setSuggestedTerm] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [isDataLoading, setIsDataLoading] = useState(true);
   const deferredQuery = useDeferredValue(query);
@@ -95,21 +99,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
   );
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const filtered: Plant[] = useMemo(() => {
-    if (deferredQuery.trim().length === 0) {
-      return [];
-    }
-    const q = deferredQuery.trim().toLowerCase();
-    return plants.filter((p) => {
-      return (
-        p.common_name.toLowerCase().includes(q) ||
-        p.scientific_name.toLowerCase().includes(q) ||
-        p.aka_names.some((a) => a.toLowerCase().includes(q))
-      );
-    });
-  }, [plants, deferredQuery]);
-
-  const suggestions = useMemo(() => plants.slice(0, 5), [plants]);
+  const { matches: results, suggestions } = useMemo(() => searchPlants(plants, deferredQuery), [plants, deferredQuery]);
 
   const popularPlants = useMemo(() => {
     const selected = POPULAR_PLANT_ORDER.map((name) =>
@@ -178,9 +168,9 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
 
   const isMobileSearchModeOpen = fullScreenSearch && isOpen;
   const hasQuery = query.trim().length > 0;
-  const matches = hasQuery ? filtered : suggestions;
+  const matches = hasQuery ? results : results.slice(0, 5);
   const showOptions = isOpen && !isDataLoading && !error && !isSearchLoading && matches.length > 0;
-  const activePlant = showOptions ? matches[activeIndex] : undefined;
+  const activePlant = showOptions ? matches[activeIndex]?.plant : undefined;
 
   const closeSearch = useCallback(() => {
     setIsOpen(false);
@@ -231,20 +221,45 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
       setNavigatingId(plant.id);
       startNavigation(() => onSelectPlant(plant.id));
       setQuery('');
+      setSuggestedTerm('');
       closeSearch();
     },
     [closeSearch, onSelectPlant, pending]
   );
 
+  function activeOptionVisible() {
+    const panel = resultsRef.current;
+    const row = panel?.querySelector('[aria-selected="true"]');
+    if (!panel || !row) return false;
+    const bounds = panel.getBoundingClientRect();
+    const option = row.getBoundingClientRect();
+    const center = option.top + option.height / 2;
+    return center >= Math.max(0, bounds.top) && center < Math.min(window.innerHeight, bounds.bottom);
+  }
+
   function submitSearch() {
-    const selected = activePlant ?? (showOptions && matches.length === 1 && hasQuery ? matches[0] : undefined);
+    // A scroll event can still be pending when the user presses Enter.
+    if (activePlant && !activeOptionVisible()) {
+      setActiveIndex(-1);
+      inputRef.current?.focus();
+      return;
+    }
+    const onlyMatch = showOptions && matches.length === 1 ? matches[0] : undefined;
+    const needsConfirmation = suggestedTerm && normalizePlantName(query) === suggestedTerm;
+    const selected = activePlant ?? (onlyMatch?.exact && !needsConfirmation ? onlyMatch.plant : undefined);
     if (selected) {
       handleSelectPlant(selected);
     } else {
       inputRef.current?.focus();
       setIsOpen(true);
-      if (showOptions) setActiveIndex(0);
     }
+  }
+
+  function applySuggestion(term: string) {
+    setActiveIndex(-1);
+    setSuggestedTerm(term);
+    setQuery(term);
+    inputRef.current?.focus();
   }
 
   function dismissSearch() {
@@ -338,6 +353,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                       value={query}
                       onChange={(event) => {
                         setQuery(event.target.value);
+                        if (!event.target.value.trim()) setSuggestedTerm('');
                         setActiveIndex(-1);
                         setIsOpen(true);
                       }}
@@ -371,6 +387,10 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                 </div>
                 {isOpen && (
                   <div
+                    ref={resultsRef}
+                    onScroll={() => {
+                      if (activePlant && !activeOptionVisible()) setActiveIndex(-1);
+                    }}
                     className={
                       isMobileSearchModeOpen
                         ? 'mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-2xl bg-white'
@@ -393,15 +413,19 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                           Retry
                         </button>
                       </div>
-                    ) : matches.length === 0 ? (
-                      <p role="status" className="break-words p-6 text-center text-sm">
-                        {plants.length ? 'No plants found. Try another name.' : 'No plants available right now.'}
-                      </p>
+                    ) : !plants.length ? (
+                      <p role="status" className="p-6 text-center text-sm">No plants available right now.</p>
+                    ) : !matches.length ? (
+                      <SearchRecovery suggestions={suggestions} onSuggestion={applySuggestion} />
                     ) : (
                       <>
-                        {!hasQuery && <p className="px-5 pt-4 text-sm font-medium">Quick suggestions</p>}
-                        <ul id={listboxId} role="listbox" aria-label="Plant search results">
-                          {matches.map((plant, index) => {
+                        <p role="status" className="px-5 pt-4 pb-1 text-sm font-medium text-moss">
+                          {!hasQuery ? 'Quick suggestions' : matches.length === 1
+                            ? '1 match. Select the plant to view its profile.'
+                            : `${matches.length} matches. ${COMPARE_PLANTS}`}
+                        </p>
+                        <ul id={listboxId} className="divide-y divide-stone-100" role="listbox" aria-label="Plant search results">
+                          {matches.map(({ plant, alias }, index) => {
                             const displaySafetyStatus = getDisplaySafetyStatus(plant);
                             const isEvidenceIncomplete = hasIncompleteEvidence(plant);
                             const isActiveOption = activeIndex === index;
@@ -414,7 +438,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                               >
                                 <button
                                   type="button"
-                                  className={`relative min-h-20 sm:min-h-24 w-full cursor-pointer px-4 sm:px-6 py-3 sm:py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-inset border-b border-stone-100 last:border-b-0 ${
+                                  className={`relative min-h-20 sm:min-h-24 w-full cursor-pointer px-4 sm:px-6 py-3 sm:py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-inset ${
                                     isActiveOption ? 'bg-emerald-50/70' : 'hover:bg-stone-50'
                                   }`}
                                   tabIndex={-1}
@@ -431,23 +455,23 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                                       className="border border-stone-200 rounded-lg w-10 h-10 sm:w-12 sm:h-12 shrink-0"
                                       imageClassName="h-full w-full object-cover"
                                     />
-                                    <span className="flex-1 min-w-0">
-                                      <span className="block font-medium text-slate-900 text-base sm:text-[1.15rem] truncate leading-tight">
-                                        {plant.common_name}
-                                      </span>
-                                      <span className="block text-slate-500 text-xs sm:text-sm truncate italic mt-0.5">
-                                        {plant.scientific_name}
-                                      </span>
-                                      {isEvidenceIncomplete ? (
-                                        <span className="block mt-1 text-amber-700 text-[10px] sm:text-xs">
-                                          Evidence incomplete
+                                    <span className="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:items-center">
+                                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                                        <span className="block font-medium text-slate-900 text-base sm:text-[1.15rem] leading-tight">
+                                          {plant.common_name}
                                         </span>
-                                      ) : null}
+                                        <span className="block text-slate-500 text-xs sm:text-sm italic mt-0.5">
+                                          {plant.scientific_name}
+                                        </span>
+                                        <MatchAlias alias={alias} />
+                                        {isEvidenceIncomplete ? (
+                                          <span className="block mt-1 text-amber-700 text-[10px] sm:text-xs">
+                                            Evidence incomplete
+                                          </span>
+                                        ) : null}
+                                      </span>
+                                      <SafetyBadge status={displaySafetyStatus} compact className="shrink-0" />
                                     </span>
-                                    <SafetyBadge
-                                      status={displaySafetyStatus}
-                                      className="scale-[0.85] sm:scale-100 transform origin-right shrink-0"
-                                    />
                                     {pending && navigatingId === plant.id && (
                                       <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] flex items-center justify-center z-10">
                                         <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-600 animate-spin" />
@@ -528,7 +552,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
         ) : null}
       </main>
       <div inert={isMobileSearchModeOpen}>
-        <SiteFooter />
+        <SiteFooter showRequest={!isOpen || !plants.length || matches.length > 0} />
       </div>
     </div>
   );
