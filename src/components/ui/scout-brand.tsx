@@ -75,7 +75,7 @@ function MagnifyingGlass() {
   );
 }
 
-export function ScoutBrand() {
+export function ScoutBrand({ compact = false }: { compact?: boolean }) {
   return (
     <span className="scout-brand flex items-center gap-2 font-display text-[22px] font-semibold tracking-[-0.05em] sm:text-3xl">
       <svg
@@ -91,7 +91,7 @@ export function ScoutBrand() {
         <KittenFace />
         <MagnifyingGlass />
       </svg>
-      Cat Scout
+      <span className={compact ? 'max-[420px]:sr-only' : undefined}>Cat Scout</span>
     </span>
   );
 }

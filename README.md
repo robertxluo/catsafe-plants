@@ -42,6 +42,12 @@ Choosing a correction searches again. Open a profile by selecting a result expli
 
 Run `npm run test:run` for matching and filter cases. The browser smoke check uses the seeded Monstera and lily records to exercise correction confirmation and hidden matches.
 
+## Urgent help and profile evidence
+
+The shared [urgent help dialog](src/components/ui/urgent-help.tsx) stays available without a loaded catalog. Verify the escalation wording against the [ASPCA plant guide](https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants) and check the [ASPCA Poison Control destination and fee notice](https://www.aspca.org/pet-care/aspca-poison-control) before changing them. The browser smoke test inspects the link without contacting the service.
+
+The seed stores substances under `toxic_parts` and includes mixed-species descriptions. Profiles withhold these fields pending cat-specific review. Both assigned and supplemental alternatives must have a non-toxic display status with citation evidence. See the [remaining roadmap](context/roadmap.md#phase-2-delivery-sequence).
+
 ## Curated plant photos
 
 The app serves 174 photos from `public/plant-photos` for all 58 current plant IDs. The order in `src/lib/plant-photos.json` controls the gallery and the first file is the primary. Both fresh Supabase records and existing browser caches use the same mapping. Unlisted plants can use other catalog sources or the built-in placeholder. The app skips Wikimedia image URLs.

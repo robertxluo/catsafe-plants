@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { DM_Sans, Geist_Mono, Newsreader } from 'next/font/google';
+import { UrgentHelpDialog } from '@/src/components/ui/urgent-help';
 import './globals.css';
 
 const dmSans = DM_Sans({
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://catsafe.robertluo.dev'),
   title: 'Cat Scout - Is Your Plant Safe for Cats?',
   description:
-    'Search any houseplant to instantly check if it is safe for your cat. Get toxicity info, symptoms, and safe alternatives.',
+    'Search any houseplant to instantly check if it is safe for your cat. Check plant names, sources and alternatives.',
   icons: {
     icon: ['/favicon.ico', '/icon-192.png', '/icon-512.png'],
     apple: '/apple-icon.png',
@@ -33,7 +34,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Cat Scout - Is Your Plant Safe for Cats?',
     description:
-      'Search any houseplant to instantly check if it is safe for your cat. Get toxicity info, symptoms, and safe alternatives.',
+      'Search any houseplant to instantly check if it is safe for your cat. Check plant names, sources and alternatives.',
     url: 'https://catsafe.robertluo.dev/',
     siteName: 'Cat Scout',
     type: 'website',
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Cat Scout - Is Your Plant Safe for Cats?',
     description:
-      'Search any houseplant to instantly check if it is safe for your cat. Get toxicity info, symptoms, and safe alternatives.',
+      'Search any houseplant to instantly check if it is safe for your cat. Check plant names, sources and alternatives.',
     images: ['/cat-scout-preview.jpg'],
   },
 };
@@ -68,7 +69,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${dmSans.variable} ${newsreader.variable} ${geistMono.variable} antialiased`}>{children}</body>
+      <body className={`${dmSans.variable} ${newsreader.variable} ${geistMono.variable} antialiased`}>
+        <UrgentHelpDialog />
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,5 +1,7 @@
 'use client';
 
+import { UrgentHelpButton } from '@/src/components/ui/urgent-help';
+
 import { useState, useTransition } from 'react';
 import { ArrowLeft, Search, Loader2 } from 'lucide-react';
 import { ScoutBrand } from './scout-brand';
@@ -29,10 +31,11 @@ export function SiteHeader({ onGoHome, onGoDirectory, onGoBack, backLabel = 'Bac
         className="flex min-h-11 items-center gap-2 rounded-full"
         onClick={() => navigate('home', onGoHome)}
       >
-        <ScoutBrand />
+        <ScoutBrand compact />
         {pending && destination === 'home' && <Loader2 className="size-4 animate-spin" />}
       </button>
       <nav className="flex items-center gap-2" aria-label="Primary">
+        <UrgentHelpButton />
         {onGoBack && (
           <button
             type="button"
@@ -54,7 +57,7 @@ export function SiteHeader({ onGoHome, onGoDirectory, onGoBack, backLabel = 'Bac
           <button
             type="button"
             disabled={pending}
-            className="scout-link"
+            className="scout-link max-sm:px-0"
             aria-label="Browse plants"
             onClick={() => navigate('directory', onGoDirectory)}
           >

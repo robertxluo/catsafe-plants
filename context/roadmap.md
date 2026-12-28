@@ -27,6 +27,20 @@ Prioritize mistakes that can change someone's decision about a plant, then gaps 
 | Some [readers start with Google](https://www.reddit.com/r/InternetIsBeautiful/comments/1w5utet/comment/p7i8tpp/) or [compare the tool with Wikipedia](https://www.reddit.com/r/InternetIsBeautiful/comments/1w5utet/comment/p7iofqm/). | Give visitors a reason to stay. Test whether someone landing directly on a profile can confirm the plant, see its cat-specific status, open the evidence and find a suitable alternative without a second search. |
 | Readers praised [playful, simple navigation](https://www.reddit.com/r/InternetIsBeautiful/comments/1w5utet/comment/p7irifa/) but questioned [constant hover movement, misleading tags and unexplained arrows](https://www.reddit.com/r/InternetIsBeautiful/comments/1w5utet/comment/p7i5l08/). | Keep Scout's personality and free, account-free access. Make controls distinct from labels, remove misleading arrows and limit movement. Check touch, focus, hover and reduced motion on the same controls. |
 
+### Phase 2 delivery sequence
+
+Phase 2A covers urgent help, the order of profile content, clinical detail safeguards and alternative eligibility. The remaining work needs separate approval.
+
+### 2B — Evidence audit and corrections
+
+- [ ] **B1. Review 58 records.** Record each ID, identity and aliases, named source and URL, scope of cat-specific evidence, status and severity support, symptoms, substances versus parts, review date, decision and unresolved issues. Check aliases derived from genus matches. Suppress unsupported details. Flag unsupported classifications as Unknown with incomplete evidence consistently across profiles, results, filters and alternatives. Resolve conflicting sources before publishing a stronger label.
+- [ ] **B2. Explain the process.** Link a public “How Cat Scout works” page from Evidence and the footer. Identify the approved maintainer, source selection, label meanings, uncertainty, review process, role of automation and affiliate relationship. Do not imply veterinary review or credentials without documentation.
+- [ ] **B3. Report and track.** “Report a correction” on each profile opens a prefilled draft to the existing public inbox with plant ID, canonical URL, name, issue category and optional supporting source. Identify the specific image for photo reports. Offer a copyable address and details if mail cannot open. Keep missing-plant requests separate. Each verified published correction has a dated public entry with plant, change and supporting reference. Never display reporter data, fabricate entries or send automatically.
+
+### 2C — Reviewed additions
+
+- [ ] **C1. Add one approved batch.** Select requested indoor plants, potted flowers or bouquet plants after checking existing names and aliases. For each addition check stable ID, botanical identity, label support, citations, reviewed photos and credits, search, profile and eligible alternatives. Hold incomplete candidates out of the batch. Preserve existing IDs, links and records. Document accepted and deferred candidates.
+
 ## Phase 3 — Browse, compare and find alternatives · High priority
 
 | Wishlist and current coverage | Proposed response and way to check it |

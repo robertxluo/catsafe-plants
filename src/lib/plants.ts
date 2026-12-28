@@ -161,6 +161,29 @@ export function getDisplaySafetyStatus(plant: Pick<Plant, 'safety_status' | 'cit
   return hasCitationEvidence(plant) ? plant.safety_status : 'unknown';
 }
 
+// Seed fields mix species and use toxic_parts for substances. Until they are
+// reviewed, the UI may explain their absence but must not repeat the raw text.
+export function clinicalDetailNotice(plant: Pick<Plant, 'symptoms' | 'toxic_parts'>) {
+  return plant.symptoms || plant.toxic_parts
+    ? 'Clinical details are hidden until we can verify which information applies to cats.'
+    : null;
+}
+
+export function getSafeAlternatives(plant: Plant, catalog: Plant[]) {
+  const eligible = catalog.filter((item) =>
+    item.id !== plant.id && getDisplaySafetyStatus(item) === 'non_toxic'
+  );
+  const byId = new Map(eligible.map((item) => [item.id, item]));
+  const assigned = [...new Set(plant.alternatives)]
+    .map((id) => byId.get(id))
+    .filter((item) => item !== undefined);
+  const others = eligible.filter((item) => !plant.alternatives.includes(item.id));
+  // Keep the existing six-slot shuffle, giving assigned plants priority.
+  return [...assigned, ...others.sort(() => Math.random() - 0.5)]
+    .slice(0, 6)
+    .sort(() => Math.random() - 0.5);
+}
+
 export function getSafetyHeading(status: SafetyStatus): string {
   if (status === 'non_toxic') return 'Safety Notes';
   if (status === 'unknown') return 'Safety Unknown';

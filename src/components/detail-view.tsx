@@ -7,16 +7,14 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
-  FlaskConical,
   HelpCircle,
   ShoppingCart,
   ExternalLink,
   ShieldAlert,
   ShieldCheck,
-  Stethoscope,
 } from 'lucide-react';
 import type { Plant, SafetyStatus } from '@/src/lib/plants';
-import { getDisplaySafetyStatus, getSafetyHeading, getStatusColor, hasIncompleteEvidence } from '@/src/lib/plants';
+import { clinicalDetailNotice, getSafeAlternatives, getDisplaySafetyStatus, getSafetyHeading, getStatusColor, hasIncompleteEvidence } from '@/src/lib/plants';
 import { loadPlants } from '@/src/lib/load-plants';
 import { PlantImage } from '@/src/components/ui/plant-image';
 import { SafetyBadge } from '@/src/components/ui/safety-badge';
@@ -90,35 +88,8 @@ export function DetailView({
     setActiveImageIndex(0);
   }, [plantId]);
 
-  const plantsById = useMemo(() => new Map<string, Plant>(plants.map((item) => [item.id, item])), [plants]);
-  const plant = plantsById.get(plantId);
-
-  const alternatives = useMemo(() => {
-    if (!plant) {
-      return [];
-    }
-
-    // Get explicit alternatives from the plant's data
-    const explicitPlants = plant.alternatives
-      .map((id) => plantsById.get(id))
-      .filter((item): item is Plant => item !== undefined && item.id !== plant.id);
-
-    // Get all safe plants to use as padding
-    const explicitIds = new Set(explicitPlants.map((p) => p.id));
-    const randomSafePlants = plants.filter(
-      (p) => getDisplaySafetyStatus(p) === 'non_toxic' && p.id !== plant.id && !explicitIds.has(p.id)
-    );
-
-    // Shuffle the safe pool
-    const shuffledRandom = [...randomSafePlants].sort(() => 0.5 - Math.random());
-
-    // Combine explicit options with random padding, slice exactly 6
-    const combined = [...explicitPlants, ...shuffledRandom].slice(0, 6);
-
-    // Shuffle the final 6 so explicit ones don't just sit at the very front
-    return combined.sort(() => 0.5 - Math.random());
-  }, [plant, plants, plantsById]);
-
+  const plant = plants.find((item) => item.id === plantId);
+  const alternatives = useMemo(() => plant ? getSafeAlternatives(plant, plants) : [], [plant, plants]);
 
   if (isLoading) {
     return (
@@ -240,7 +211,7 @@ export function DetailView({
   }[displaySafetyStatus];
   const isToxic = displaySafetyStatus === 'mildly_toxic' || displaySafetyStatus === 'highly_toxic';
   const isEvidenceIncomplete = hasIncompleteEvidence(plant);
-  const hasToxicDetailContent = Boolean(plant.symptoms || plant.toxic_parts);
+  const detailNotice = clinicalDetailNotice(plant);
   const galleryImages =
     plant.photo_urls.length > 0 ? plant.photo_urls : plant.primary_image_url ? [plant.primary_image_url] : [];
   const hasMultipleImages = galleryImages.length > 1;
@@ -320,6 +291,12 @@ export function DetailView({
                     Evidence incomplete
                   </span>
                 ) : null}
+                <a
+                  href="#evidence"
+                  className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold text-scout underline underline-offset-4 hover:bg-white focus-visible:outline-2"
+                >
+                  View evidence
+                </a>
               </div>
               {plant.aka_names.length > 0 ? (
                 <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -459,25 +436,7 @@ export function DetailView({
                   ))}
                 </div>
               ) : null}
-
-              <div className="botanical-card-strong overflow-hidden rounded-[1.5rem] border border-stone-200">
-                <div className="bg-white/75 p-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-moss">Shop</span>
-                  </div>
-                  <a
-                    href={amazonAffiliateLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-scout px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-moss focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5"
-                  >
-                    <ShoppingCart className="-ml-1 h-4 w-4" />
-                    Find {plant.common_name} on Amazon
-                    <ExternalLink className="ml-auto h-4 w-4 text-white/80" />
-                  </a>
-                </div>
-              </div>
-             </aside>
+            </aside>
 
             <section className="space-y-4 sm:space-y-5">
               <div className={`rounded-[1.8rem] border p-5 shadow-sm ${alertColor.bg} ${alertColor.border}`}>
@@ -502,37 +461,14 @@ export function DetailView({
                 </div>
               </div>
 
-              {isToxic && hasToxicDetailContent ? (
-                <section className="botanical-card overflow-hidden rounded-[1.7rem]">
-                  <div className="p-5">
-                    <h2 className="font-display text-3xl font-medium tracking-tight text-scout mb-4">Clinical Details</h2>
-                    <div className="flex flex-col">
-                      {plant.symptoms ? (
-                        <div className={`py-4 ${plant.toxic_parts ? 'border-b border-stone-200/60' : ''} first:pt-0`}>
-                          <div className="mb-2 flex items-center gap-2">
-                            <Stethoscope className="h-4 w-4 text-rose-500" />
-                            <h3 className="font-semibold text-scout text-sm">Symptoms</h3>
-                          </div>
-                          <p className="text-sm leading-relaxed text-moss">{plant.symptoms}</p>
-                        </div>
-                      ) : null}
-                      {plant.toxic_parts ? (
-                        <div className="py-4 last:pb-0">
-                          <div className="mb-2 flex items-center gap-2">
-                            <FlaskConical className="h-4 w-4 text-rose-500" />
-                            <h3 className="font-semibold text-scout text-sm">Toxic Parts</h3>
-                          </div>
-                          <p className="text-sm leading-relaxed text-moss">{plant.toxic_parts}</p>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </section>
-              ) : null}
-
-              <section className="botanical-card rounded-[1.7rem] p-5">
-                <h2 className="font-display text-3xl font-medium tracking-tight text-scout">Evidence</h2>
-                <p className="mt-1 text-sm text-moss">Reference links used to support the current safety label.</p>
+              <section
+                id="evidence"
+                tabIndex={-1}
+                aria-labelledby="evidence-heading"
+                className="botanical-card scroll-mt-5 rounded-[1.7rem] p-5 focus:outline-2 focus:outline-offset-2 focus:outline-scout"
+              >
+                <h2 id="evidence-heading" className="font-display text-3xl font-medium tracking-tight text-scout">Evidence</h2>
+                {isToxic && detailNotice && <p className="mt-2 text-sm leading-relaxed text-moss">{detailNotice}</p>}
                 {plant.citations.length > 0 ? (
                   <ul className="mt-4 space-y-3">
                     {plant.citations.map((citation) => (
@@ -564,6 +500,27 @@ export function DetailView({
                   <strong className="font-medium text-scout">Disclaimer:</strong> This information is for educational purposes only and is not a substitute for professional veterinary care. If your cat may have ingested a toxic plant, contact your veterinarian or an emergency animal poison service immediately.
                 </p>
               </section>
+
+              <div className="botanical-card-strong overflow-hidden rounded-[1.5rem] border border-stone-200">
+                <div className="bg-white/75 p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-moss">Shop</span>
+                  </div>
+                  <a
+                    href={amazonAffiliateLink}
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-scout px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-moss focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-scout focus-visible:ring-offset-2"
+                  >
+                    <ShoppingCart className="-ml-1 h-4 w-4" />
+                    Find {plant.common_name} on Amazon
+                    <ExternalLink className="ml-auto h-4 w-4 text-white/80" />
+                  </a>
+                  <p className="mt-2 text-xs leading-relaxed text-moss">
+                    Cat Scout may earn a commission from qualifying purchases through this affiliate link.
+                  </p>
+                </div>
+              </div>
 
               {alternatives.length > 0 ? (
                 <section>

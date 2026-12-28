@@ -60,6 +60,21 @@ async function expectVisible(locator, description) {
   }
 }
 
+async function checkUrgentHelp(page) {
+  const trigger = page.getByRole('button', { name: 'Urgent help', exact: true });
+  await trigger.click();
+  const dialog = page.getByRole('dialog');
+  await expectVisible(dialog.getByText(/contact your veterinarian/i), 'urgent guidance');
+  const resource = dialog.getByRole('link', { name: 'ASPCA Poison Control' });
+  assertCondition(
+    (await resource.getAttribute('href')) === 'https://www.aspca.org/pet-care/aspca-poison-control',
+    'Missing official poison control resource.'
+  );
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assertCondition(await trigger.evaluate((button) => button === document.activeElement), 'Help lost focus on close.');
+}
+
 async function findHomeQueryWithResults(page, searchInput) {
   // Wait for the catalog to hydrate before clicking the server-rendered field.
   await expectVisible(page.locator('main button:has(img)'), 'populated home catalog');
@@ -155,10 +170,16 @@ async function run() {
     const searchInput = page.getByRole('combobox', { name: /search plants by name/i });
     await expectVisible(searchInput, 'home search input');
 
-    printStep('Checking home empty-state search');
+    printStep('Checking urgent help before search and during a miss');
+    await page.waitForLoadState('load');
+    await checkUrgentHelp(page);
     const searchableQuery = await findHomeQueryWithResults(page, searchInput);
     await searchInput.fill('zzzxqvnotplant987');
     await expectVisible(page.getByText(/no plants found/i), 'home empty-state message');
+
+    await checkUrgentHelp(page);
+    assertCondition((await searchInput.inputValue()) === 'zzzxqvnotplant987', 'Help changed the search.');
+    await expectVisible(page.getByText(/no plants found/i), 'preserved search results');
 
     printStep('Checking confirmation after scrolling or editing a suggested search');
     await checkHiddenSelection(page, searchInput);
@@ -171,6 +192,13 @@ async function run() {
     console.log(`[smoke] Opened detail from query "${searchableQuery}".`);
     await expectVisible(page.getByText(/^Evidence$/i), 'detail evidence section');
     await expectVisible(page.getByRole('link', { name: /open source/i }), 'detail source link');
+
+    await page.getByRole('link', { name: 'View evidence' }).click();
+    await page.locator('#evidence:focus').waitFor({ timeout: 5000 });
+    const shop = page.getByRole('link', { name: /on Amazon/i });
+    assertCondition(await shop.evaluate((link) =>
+      Boolean(document.querySelector('#evidence')?.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING)
+    ), 'Shopping preceded evidence.');
 
     printStep('Checking directory filter and toxic-detail alternatives');
     await page.goto(buildUrl(baseUrl, '/plants'), { waitUntil: 'domcontentloaded' });

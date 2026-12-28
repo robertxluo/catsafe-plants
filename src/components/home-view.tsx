@@ -1,8 +1,10 @@
 'use client';
 
+import { UrgentHelpButton } from '@/src/components/ui/urgent-help';
+
 import { useState, useTransition, useRef, useEffect, useLayoutEffect, useCallback, useMemo, useDeferredValue, type KeyboardEvent } from 'react';
 import { ScoutBrand } from '@/src/components/ui/scout-brand';
-import { Search, ArrowUpRight, ShieldCheck, ArrowRight, X, Loader2 } from 'lucide-react';
+import { Search, ShieldCheck, ArrowRight, X, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import type { Plant } from '@/src/lib/plants';
@@ -58,17 +60,20 @@ function HomeHeader({ searchOpen, onBrowse, pending, loading }: HomeHeaderProps)
         />
       </div>
       <header inert={searchOpen} className="flex items-center justify-between px-[5%] py-4 sm:py-6">
-        <ScoutBrand />
-        <button
-          type="button"
-          disabled={pending}
-          aria-busy={loading}
-          onClick={onBrowse}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors enabled:hover:bg-[#193c31] enabled:hover:text-white disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 sm:px-5 sm:text-base"
-        >
-          Browse plants
-          {loading ? <Loader2 className="size-4 animate-spin" /> : <ArrowUpRight className="size-4" />}
-        </button>
+        <ScoutBrand compact />
+        <div className="flex items-center gap-2">
+          {!searchOpen && <UrgentHelpButton />}
+          <button
+            type="button"
+            disabled={pending}
+            aria-busy={loading}
+            onClick={onBrowse}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors enabled:hover:bg-[#193c31] enabled:hover:text-white disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 sm:px-5 sm:text-base"
+          >
+            Browse plants
+            {loading && <Loader2 className="size-4 animate-spin" />}
+          </button>
+        </div>
       </header>
     </>
   );
@@ -137,6 +142,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent | TouchEvent) {
+      if (e.target instanceof Element && e.target.closest('[data-help-trigger], #urgent-help')) return;
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setIsOpen(false);
         setActiveIndex(-1);
@@ -319,6 +325,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                 }}
                 data-mobile-search-mode={isMobileSearchModeOpen ? 'open' : 'closed'}
                 onBlur={(event) => {
+                  if (event.relatedTarget?.closest('[data-help-trigger], #urgent-help')) return;
                   if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeSearch();
                 }}
                 className={
@@ -327,6 +334,11 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                     : 'relative z-10 text-left'
                 }
               >
+                {isMobileSearchModeOpen && (
+                  <div className="mb-2 flex shrink-0 justify-end">
+                    <UrgentHelpButton />
+                  </div>
+                )}
                 <div className="flex shrink-0 items-center gap-2">
                   <div className="relative min-w-0 flex-1">
                     <Search

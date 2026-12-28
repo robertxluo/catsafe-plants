@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
+  clinicalDetailNotice,
+  getSafeAlternatives,
   getPlantById,
   getStatusLabel,
   getDisplaySafetyStatus,
@@ -85,5 +87,41 @@ describe("profile safety headings", () => {
     expect(getSafetyHeading("non_toxic")).toBe("Safety Notes");
     expect(getSafetyHeading(getDisplaySafetyStatus({ safety_status: "highly_toxic", citations: [] })))
       .toBe("Safety Unknown");
+  });
+});
+
+describe("profile evidence boundaries", () => {
+  it.each([
+    { symptoms: "Dogs and horses only", toxic_parts: null },
+    { symptoms: null, toxic_parts: "Example compound" },
+  ])("withholds unreviewed details for %o", (fields) => {
+    const notice = clinicalDetailNotice(fields);
+    expect(notice).toContain("hidden");
+    expect(notice).not.toContain(fields.symptoms ?? fields.toxic_parts);
+  });
+
+  it("omits the notice when there are no clinical fields", () => {
+    expect(clinicalDetailNotice({ symptoms: null, toxic_parts: null })).toBeNull();
+  });
+
+  const safe = {
+    ...plants[0], id: "safe", safety_status: "non_toxic" as const,
+    citations: [{ source_name: "Reference", source_url: "https://example.com" }],
+  };
+  const original = { ...safe, id: "original", alternatives: ["safe", "toxic", "unknown", "removed", "original", "safe"] };
+  const invalid = [
+    original,
+    { ...safe, id: "toxic", safety_status: "highly_toxic" as const },
+    { ...safe, id: "unknown", safety_status: "unknown" as const },
+    { ...safe, id: "uncited-extra", citations: [] },
+  ];
+
+  it("checks assigned and supplemental records and excludes the original", () => {
+    const other = { ...safe, id: "extra" };
+    expect(getSafeAlternatives(original, [...invalid, safe, other]).map(p => p.id).sort()).toEqual(["extra", "safe"]);
+  });
+
+  it("returns no alternatives when the last assigned plant loses evidence", () => {
+    expect(getSafeAlternatives(original, [...invalid, { ...safe, citations: [] }])).toEqual([]);
   });
 });

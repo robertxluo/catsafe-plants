@@ -1,5 +1,7 @@
 'use client';
 
+import { UrgentHelpButton } from '@/src/components/ui/urgent-help';
+
 import { useCallback, useEffect, useMemo, useRef, useState, useDeferredValue, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AlertCircle, ArrowLeft, ArrowRight, Search, SlidersHorizontal, Loader2, X } from 'lucide-react';
@@ -732,15 +734,15 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
         {isPhoneViewport && (
           <div
             onBlur={(event) => {
-              if (event.currentTarget.contains(event.relatedTarget)) return;
+              if (event.currentTarget.contains(event.relatedTarget) || event.relatedTarget?.closest('#urgent-help')) return;
               setIsSearchSticky((searchSectionRef.current?.getBoundingClientRect().bottom ?? 0) <= 56);
             }}
             inert={!isSearchSticky}
-            className={`fixed left-0 right-0 top-0 z-40 border-b border-stone-200/80 bg-paper/95 px-4 py-2.5 shadow-md backdrop-blur-lg transition-all duration-300 ${
+            className={`fixed left-0 right-0 top-0 z-40 flex items-center gap-2 border-b border-stone-200/80 bg-paper/95 px-4 py-2.5 shadow-md backdrop-blur-lg transition-all duration-300 ${
               isSearchSticky ? 'translate-y-0 opacity-100' : 'pointer-events-none -translate-y-full opacity-0'
             }`}
           >
-            <div className="relative">
+            <div className="relative min-w-0 flex-1">
               <Search
                 className="pointer-events-none absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-moss"
                 aria-hidden="true"
@@ -752,7 +754,7 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
                 value={searchInput}
                 onKeyDown={submitSearch}
                 onChange={(event) => search(event.target.value)}
-                placeholder="Search by plant name"
+                placeholder="Search plants"
                 enterKeyHint="search"
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -773,6 +775,7 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
                 </button>
               )}
             </div>
+            <UrgentHelpButton />
           </div>
         )}
 
