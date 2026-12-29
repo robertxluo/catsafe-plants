@@ -12,7 +12,7 @@ import { getDisplaySafetyStatus, hasIncompleteEvidence } from '@/src/lib/plants'
 import { setDirectoryPosition } from '@/src/lib/plant-detail-navigation';
 import { loadPlants } from '@/src/lib/load-plants';
 import { normalizePlantName, searchPlants } from '@/src/lib/plant-search';
-import { COMPARE_PLANTS, MatchAlias, SearchRecovery } from '@/src/components/ui/plant-search-feedback';
+import { COMPARE_PLANTS, MatchAlias, RubberPlantNotice, SearchRecovery } from '@/src/components/ui/plant-search-feedback';
 import { SiteFooter } from '@/src/components/ui/site-footer';
 import { SafetyBadge } from '@/src/components/ui/safety-badge';
 import { PlantImage } from '@/src/components/ui/plant-image';
@@ -435,6 +435,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
                           {!hasQuery ? 'Quick suggestions' : matches.length === 1
                             ? '1 match. Select the plant to view its profile.'
                             : `${matches.length} matches. ${COMPARE_PLANTS}`}
+                          <RubberPlantNotice query={deferredQuery} />
                         </p>
                         <ul id={listboxId} className="divide-y divide-stone-100" role="listbox" aria-label="Plant search results">
                           {matches.map(({ plant, alias }, index) => {

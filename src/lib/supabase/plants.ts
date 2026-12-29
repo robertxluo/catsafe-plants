@@ -83,11 +83,11 @@ function readImageArray(value: unknown): string[] {
   }
 }
 
-function normalizeSafetyStatus(value: unknown): SafetyStatus {
+function normalizeSafetyStatus(value: unknown): SafetyStatus | null {
   if (typeof value === 'string' && VALID_SAFETY_STATUSES.has(value as SafetyStatus)) {
     return value as SafetyStatus;
   }
-  return 'unknown';
+  return null;
 }
 
 function normalizeFlowerColors(value: unknown): FlowerColor[] {
@@ -165,9 +165,11 @@ export function mapPlantRow(
   const photoUrls = Array.from(new Set(normalizedPhotoUrls));
   const effectivePrimaryImageUrl = primaryImageUrl ?? photoUrls[0] ?? null;
   const effectivePhotoUrls = photoUrls.length > 0 ? photoUrls : effectivePrimaryImageUrl ? [effectivePrimaryImageUrl] : [];
-  const citations = citationsByPlant.get(id) ?? [];
-  const normalizedSafetyStatus = normalizeSafetyStatus(row.safety_status);
-  const safetyStatus = citations.length > 0 ? normalizedSafetyStatus : 'unknown';
+  // Only an explicit stored 'unknown' may match the reviewed Calla Lily record.
+  // A malformed or absent tier must never acquire its toxic decision.
+  const stored = normalizeSafetyStatus(row.safety_status);
+  const citations = stored ? citationsByPlant.get(id) ?? [] : [];
+  const safetyStatus = citations.length && stored ? stored : 'unknown';
 
   return withReviewedNames(withCatalogPhotos({
     id,

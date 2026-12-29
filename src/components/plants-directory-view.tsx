@@ -11,7 +11,7 @@ import { loadPlants } from '@/src/lib/load-plants';
 import { buildDirectoryHref, buildPlantDetailHref, getDirectoryPosition, setDirectoryPosition } from '@/src/lib/plant-detail-navigation';
 import { ScrollToTop } from '@/src/components/ui/scroll-to-top';
 import { filterMatches, searchPlants } from '@/src/lib/plant-search';
-import { COMPARE_PLANTS, MatchAlias, SearchRecovery } from '@/src/components/ui/plant-search-feedback';
+import { COMPARE_PLANTS, MatchAlias, RubberPlantNotice, SearchRecovery } from '@/src/components/ui/plant-search-feedback';
 import { PLANT_REQUEST_HREF, SiteFooter } from '@/src/components/ui/site-footer';
 import { SiteHeader } from '@/src/components/ui/site-header';
 import { SafetyBadge } from '@/src/components/ui/safety-badge';
@@ -537,6 +537,7 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
                 <div>
                   <p role="status" className="text-sm font-medium text-scout [overflow-wrap:anywhere]">
                     {resultsStatusLabel}
+                    <RubberPlantNotice query={activeSearchQuery} />
                     {hiddenCount > 0 && (
                       <span className="block text-moss">
                         Filters hide {hiddenCount} of {matches.length} {matches.length === 1 ? 'match' : 'matches'}.

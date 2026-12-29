@@ -40,7 +40,7 @@ export default function HowItWorks() {
         <section className="space-y-3">
           <h2 className={heading}>How I check the evidence</h2>
           <p>I maintain Cat Scout. AI helps compare names, sources and labels. I decide what gets published. These checks don’t replace veterinary advice.</p>
-          <p>Each review starts with the botanical identity and the ASPCA plant listing for cats. Veterinary toxicology, government and university sources help check the severity separately. Botanical references help with names. You can see the review date and supporting links under Evidence on each reviewed profile.</p>
+          <p>Each review starts with the botanical identity and a cat-specific reference from the ASPCA or another veterinary source. Veterinary toxicology, government and university sources help check the severity separately. Botanical references help with names. You can see the review date and supporting links under Evidence on each reviewed profile.</p>
         </section>
         <section className="botanical-card rounded-3xl p-5 sm:p-7">
           <h2 className={heading}>What the labels mean</h2>

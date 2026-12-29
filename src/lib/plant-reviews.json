@@ -654,5 +654,63 @@
       "Maidens Breath"
     ],
     "terms": []
+  },
+  "common-sunflower": {
+    "name": "Common Sunflower",
+    "scientific": "Helianthus annuus",
+    "stored": "non_toxic",
+    "decision": "non_toxic",
+    "aliases": [
+      "Annual Sunflower",
+      "Kansas Sunflower"
+    ],
+    "terms": [
+      "Sunflower",
+      "Helianthus"
+    ],
+    "reviewedOn": "2026-12-28",
+    "source_name": "Comal Pet Hospital - Non-toxic plants for cats",
+    "source_url": "https://comalpethospital.com/blog/non-toxic-plants-for-cats/"
+  },
+  "daylily": {
+    "name": "Daylily",
+    "scientific": "Hemerocallis spp.",
+    "stored": "highly_toxic",
+    "decision": "highly_toxic",
+    "aliases": [
+      "Day Lily"
+    ],
+    "terms": [],
+    "reviewedOn": "2026-12-28",
+    "source_name": "ASPCA Animal Poison Control - Day Lilies (many varieties)",
+    "source_url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/day-lilies-many-varieties"
+  },
+  "lily-of-the-valley": {
+    "name": "Lily of the Valley",
+    "scientific": "Convallaria majalis",
+    "stored": "highly_toxic",
+    "decision": "highly_toxic",
+    "aliases": [],
+    "terms": [],
+    "reviewedOn": "2026-12-28",
+    "source_name": "ASPCA Animal Poison Control - Lily of the Valley",
+    "source_url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lily-valley"
+  },
+  "calla-lily": {
+    "name": "Calla Lily",
+    "scientific": "Zantedeschia aethiopica",
+    "stored": "unknown",
+    "decision": "toxic",
+    "aliases": [
+      "White Arum",
+      "Florist’s Calla"
+    ],
+    "terms": [
+      "Calla Lily",
+      "Arum Lily"
+    ],
+    "reviewedOn": "2026-12-28",
+    "source_name": "ASPCA Animal Poison Control - Calla Lily",
+    "source_url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/calla-lily"
   }
 }

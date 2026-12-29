@@ -1,6 +1,6 @@
 # Cat Scout roadmap
 
-Phases 1, 2A and 2B added search recovery, urgent help and evidence reviews. Phase 2C remains deferred until a catalog batch is approved. After Phase 3, launch publicly and gather feedback (Phase 4), build the iOS app (Phase 5), then expand regional and language support based on demand (Phase 6).
+Phases 1, 2A and 2B added search recovery, urgent help and evidence reviews. Phase 2C added four reviewed plants. Rubber Tree remains deferred. After Phase 3, launch publicly and gather feedback (Phase 4), build the iOS app (Phase 5), then expand regional and language support based on demand (Phase 6).
 
 Use the [feature brief](current-feature.md) to define each phase and its checks before implementation.
 
@@ -29,7 +29,7 @@ Prioritize mistakes that can change someone's decision about a plant, then gaps 
 
 ### Phase 2 delivery sequence
 
-Phase 2A delivered urgent help and profile safeguards. Phase 2B applied [review decisions](../docs/data/evidence-maintenance.md) in the app. Phase 2C needs separate approval.
+Phase 2A delivered urgent help and profile safeguards. Phase 2B applied [review decisions](../docs/data/evidence-maintenance.md) in the app. Phase 2C delivered the first reviewed batch.
 
 ### 2B — Evidence audit and corrections
 
@@ -39,7 +39,7 @@ Phase 2A delivered urgent help and profile safeguards. Phase 2B applied [review 
 
 ### 2C — Reviewed additions
 
-- [ ] **C1. Add one approved batch.** Select requested indoor plants, potted flowers or bouquet plants after checking existing names and aliases. For each addition check stable ID, botanical identity, label support, citations, reviewed photos and credits, search, profile and eligible alternatives. Hold incomplete candidates out of the batch. Preserve existing IDs, links and records. Document accepted and deferred candidates.
+- [x] **C1. Add one approved batch.** Added Common Sunflower, Daylily, Lily of the Valley and Calla Lily. Preserved the original Swamp Sunflower link and corrected its photos. [Rubber Tree remains deferred](../docs/data/phase-2c-four-candidates.md).
 
 ## Phase 3 — Browse, compare and find alternatives · High priority
 

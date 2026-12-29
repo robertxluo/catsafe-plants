@@ -4,7 +4,7 @@ import type { Plant } from '@/src/lib/plants';
 import { loadPlantsFromSupabase, SUPABASE_CONFIG_ERROR } from '@/src/lib/supabase/plants';
 
 const LOAD_PLANTS_ERROR = 'Unable to load plant data. Please try again.';
-const CACHE_KEY = 'catsafe-plants-data';
+const CACHE_KEY = 'catsafe-plants-data-2c';
 const CACHE_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
 
 let catalog: Plant[] | null = null;

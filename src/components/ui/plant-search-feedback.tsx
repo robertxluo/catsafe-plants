@@ -1,3 +1,4 @@
+import { normalizePlantName } from '@/src/lib/plant-search';
 import { PLANT_REQUEST_HREF } from './site-footer';
 
 interface SearchRecoveryProps {
@@ -42,3 +43,12 @@ export function MatchAlias({ alias }: { alias?: string }) {
 }
 
 export const COMPARE_PLANTS = 'Compare photos and botanical names before choosing a plant.';
+
+export function RubberPlantNotice({ query }: { query: string }) {
+  if (!['rubber', 'rubber plant'].includes(normalizePlantName(query))) return null;
+  return (
+    <span className="mt-1 block text-sm text-amber-900">
+      Baby Rubber Plant is a different species from Rubber Tree (Ficus elastica). We haven’t confirmed a safety label for Rubber Tree.
+    </span>
+  );
+}

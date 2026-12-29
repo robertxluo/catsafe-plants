@@ -1,4 +1,7 @@
-import { existsSync, readdirSync } from 'node:fs';
+import catalog from './plant-photos.json';
+import summary from '../../docs/data/top50-seed-summary.json';
+import batch from '../../docs/data/phase-2c-batch.json';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { mapPlantRow } from './supabase/plants';
 import { withCatalogPhotos } from './plant-images';
@@ -10,11 +13,19 @@ describe('curated catalog', () => {
   it('serves every reviewed gallery in order, even when the row still references Wikimedia', () => {
     const ids = readdirSync('public/plant-photos', { withFileTypes: true })
       .filter((entry) => entry.isDirectory()).map((entry) => entry.name);
-    expect(ids).toHaveLength(58);
+    const expected = [...summary, ...batch].map(row => row.id).sort();
+    expect(ids.sort()).toEqual(expected);
+    expect(Object.keys(catalog).sort()).toEqual(expected);
+    const credits = readFileSync('public/plant-photos/credits.html', 'utf8');
     for (const id of ids) {
       const plant = mapPlantRow({ id, primary_image_url: retired, photo_urls: [retired] }, new Map(), new Map());
       const folder = '/plant-photos/' + id;
-      const files = readdirSync('public' + folder).sort().map((file) => folder + '/' + file);
+      const files = catalog[id as keyof typeof catalog].map(file => folder + '/' + file);
+      for (const file of files) {
+        expect(existsSync('public' + file)).toBe(true);
+        expect(credits.includes('href="' + file + '"'), file).toBe(true);
+      }
+      if (id === 'sunflower') expect(files.every(file => file.includes('/swamp-'))).toBe(true);
       expect(files, id).toHaveLength(3);
       expect(plant?.primary_image_url).toBe(files[0]);
       expect(plant?.photo_urls).toEqual(files);

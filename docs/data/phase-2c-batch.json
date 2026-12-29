@@ -1,0 +1,76 @@
+[
+  {
+    "id": "common-sunflower",
+    "common_name": "Common Sunflower",
+    "scientific_name": "Helianthus annuus",
+    "aka_names": [
+      "Annual Sunflower",
+      "Kansas Sunflower"
+    ],
+    "flower_colors": [
+      "yellow"
+    ],
+    "safety_status": "non_toxic",
+    "source_name": "Comal Pet Hospital - Non-toxic plants for cats",
+    "source_url": "https://comalpethospital.com/blog/non-toxic-plants-for-cats/",
+    "alternatives": []
+  },
+  {
+    "id": "daylily",
+    "common_name": "Daylily",
+    "scientific_name": "Hemerocallis spp.",
+    "aka_names": [
+      "Day Lily"
+    ],
+    "flower_colors": [
+      "orange",
+      "yellow",
+      "red"
+    ],
+    "safety_status": "highly_toxic",
+    "source_name": "ASPCA Animal Poison Control - Day Lilies (many varieties)",
+    "source_url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/day-lilies-many-varieties",
+    "alternatives": [
+      "rose",
+      "common-snapdragon",
+      "common-sunflower"
+    ]
+  },
+  {
+    "id": "lily-of-the-valley",
+    "common_name": "Lily of the Valley",
+    "scientific_name": "Convallaria majalis",
+    "aka_names": [],
+    "flower_colors": [
+      "white"
+    ],
+    "safety_status": "highly_toxic",
+    "source_name": "ASPCA Animal Poison Control - Lily of the Valley",
+    "source_url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lily-valley",
+    "alternatives": [
+      "rose",
+      "common-snapdragon",
+      "common-sunflower"
+    ]
+  },
+  {
+    "id": "calla-lily",
+    "common_name": "Calla Lily",
+    "scientific_name": "Zantedeschia aethiopica",
+    "aka_names": [
+      "White Arum",
+      "Florist’s Calla"
+    ],
+    "flower_colors": [
+      "white"
+    ],
+    "safety_status": "unknown",
+    "source_name": "ASPCA Animal Poison Control - Calla Lily",
+    "source_url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/calla-lily",
+    "alternatives": [
+      "rose",
+      "common-snapdragon",
+      "common-sunflower"
+    ]
+  }
+]

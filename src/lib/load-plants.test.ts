@@ -1,3 +1,5 @@
+import batch from '../../docs/data/phase-2c-batch.json';
+import summary from '../../docs/data/top50-seed-summary.json';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDisplaySafetyStatus, plants } from './plants';
 
@@ -8,7 +10,7 @@ vi.mock('./supabase/plants', () => ({
   SUPABASE_CONFIG_ERROR: 'Missing configuration',
 }));
 
-const key = 'catsafe-plants-data';
+const key = 'catsafe-plants-data-2c';
 const catalog = plants.slice(0, 2).map((plant, index) => ({ ...plant, id: 'fixture-' + index, aka_names: [], search_terms: [] }));
 
 describe('plant catalog recovery', () => {
@@ -16,6 +18,22 @@ describe('plant catalog recovery', () => {
     vi.resetModules();
     fetchPlants.mockReset();
     localStorage.clear();
+  });
+
+  it('ignores the previous 58-row cache on first use', async () => {
+    localStorage.setItem('catsafe-plants-data', JSON.stringify({ timestamp: Date.now(), plants: summary }));
+    fetchPlants.mockResolvedValueOnce(catalog);
+    const { loadPlants } = await import('./load-plants');
+    expect(await loadPlants()).toEqual(catalog);
+  });
+
+  it.each([true, false])('checks cached Calla evidence before refresh (valid %s)', async valid => {
+    const row = batch.find(p => p.id === 'calla-lily')!;
+    const cached = { ...plants[0], ...row, citations: valid ? [row] : plants[0].citations };
+    localStorage.setItem(key, JSON.stringify({ timestamp: Date.now(), plants: [cached] }));
+    fetchPlants.mockResolvedValueOnce(catalog);
+    const { loadPlants } = await import('./load-plants');
+    expect(getDisplaySafetyStatus((await loadPlants(row.id))[0])).toBe(valid ? 'toxic' : 'unknown');
   });
 
   it('removes a stale alias and rejects a changed reference on the first cached render', async () => {

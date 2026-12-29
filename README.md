@@ -50,7 +50,7 @@ The seed stores substances under `toxic_parts` and includes mixed-species descri
 
 ## Curated plant photos
 
-The app serves 174 photos from `public/plant-photos` for all 58 current plant IDs. The order in `src/lib/plant-photos.json` controls the gallery and the first file is the primary. Both fresh Supabase records and existing browser caches use the same mapping. Unlisted plants can use other catalog sources or the built-in placeholder. The app skips Wikimedia image URLs.
+The [Phase 2C local catalog](docs/data/phase-2c-local.md) maps 186 photos from `public/plant-photos` to 62 plant IDs. Three retired sunflower images remain archived. The order in `src/lib/plant-photos.json` controls the gallery and the first file is the primary. Both fresh Supabase records and existing browser caches use the same mapping. Unlisted plants can use other catalog sources or the built-in placeholder. The app skips Wikimedia image URLs.
 
 To change a gallery, update its local files, the ordered list and the corresponding section of [Photo credits](public/plant-photos/credits.html). Preserve the source, author, license and any required notices. The six GNU FDL photographs are byte copies of the curated JPEGs. Other photos use WebP. Each plant has three manually reviewed photos. Use the current per-plant manifest when checking replacements.
 

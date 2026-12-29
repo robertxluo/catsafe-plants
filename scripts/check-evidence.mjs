@@ -67,6 +67,7 @@ async function check(engine, mobile) {
     await fits();
     await button('Urgent help').click();
     await button('Close urgent help').click();
+    await page.waitForLoadState('networkidle');
     await page.goBack();
     await visible('Severity unconfirmed');
     await goto('/plants/spider-plant');
@@ -75,6 +76,47 @@ async function check(engine, mobile) {
     await goto('/plants/lily');
     await visible('True Lily (Lilium)');
     await visible('Highly Toxic');
+    for (const [id, title, label] of [
+      ['daylily', 'Daylily', 'Highly Toxic'],
+      ['lily-of-the-valley', 'Lily of the Valley', 'Highly Toxic'],
+      ['common-sunflower', 'Common Sunflower', 'Safe for Cats'],
+      ['sunflower', 'Swamp Sunflower', 'Safe for Cats'],
+      ['calla-lily', 'Calla Lily', 'Toxic to cats'],
+    ]) {
+      await goto('/plants/' + id);
+      await page.getByRole('heading', { name: title, exact: true }).waitFor();
+      await page.locator('main header').getByText(label, { exact: true }).waitFor();
+      await page.locator('#evidence time').waitFor();
+      const gallery = page.getByRole('group', { name: title + ' image carousel' });
+      for (let n = 1; n <= 3; n++) {
+        if (n > 1) await button('Next image').click();
+        const image = gallery.getByRole('img', { name: title + ' photo ' + n + ' of 3' });
+        await image.scrollIntoViewIfNeeded();
+        await image.evaluate(img => img.decode());
+        const file = (id === 'sunflower' ? 'swamp-' : '') + n + '.webp';
+        assert(decodeURIComponent(await image.getAttribute('src')).includes('/plant-photos/' + id + '/' + file));
+      }
+      await fits();
+    }
+    await visible('Severity unconfirmed');
+    await visible('Safe alternatives');
+    await report.click();
+    await dialog.getByRole('combobox').selectOption('Photo');
+    assert((await draft.inputValue()).includes('Photo 3 of 3 — /plant-photos/calla-lily/3.webp'));
+    await button('Cancel').click();
+    await goto('/plants?page=4');
+    await visible('Page 4 of 4');
+    assert.equal(await page.locator('button[aria-label^="Open details for "]').count(), 2);
+    await goto('/plants?q=lily&safety=toxic_only');
+    await button('Open details for Calla Lily, Toxic to cats').waitFor();
+    assert.equal(await page.locator('button[aria-label^="Open details for "]').count(), 5);
+    await goto('/plants?q=sunflower');
+    await button('Open details for Common Sunflower, Safe for Cats').waitFor();
+    await button('Open details for Swamp Sunflower, Safe for Cats').waitFor();
+    await goto('/plants?q=rubber%20plant');
+    await page.getByText(/Baby Rubber Plant is a different species/).waitFor();
+    await goto('/plants/rubber-tree');
+    await visible('Plant not found.');
     await goto('/plants/no-photo');
     await visible('Evidence incomplete');
     await report.click();
@@ -86,6 +128,7 @@ async function check(engine, mobile) {
     await visible('No plants found for that name');
     await page.locator('footer a[href="/how-it-works"]').click();
     await page.getByRole('heading', { level: 1, name: 'How Cat Scout works' }).waitFor();
+    await page.waitForLoadState('networkidle');
     await page.evaluate(() => localStorage.clear());
     state.offline = true;
     await goto('/plants/golden-pothos');

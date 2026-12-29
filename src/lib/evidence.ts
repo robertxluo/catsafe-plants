@@ -1,8 +1,8 @@
 import records from './plant-reviews.json';
 import type { Plant, DisplayStatus } from './plants';
 
-// All entries in this batch were reviewed together. See docs/data/phase-2b-*.md.
-export const reviewedOn = '2026-12-28';
+// Only the original Phase 2B records share a review date.
+const originalReviewDate = '2026-12-28';
 
 interface Review {
   name: string;
@@ -10,6 +10,9 @@ interface Review {
   stored: string;
   decision: string;
   display?: string;
+  reviewedOn?: string;
+  source_name?: string;
+  source_url?: string;
   aliases: string[];
   terms: string[];
 }
@@ -27,9 +30,10 @@ export function reviewedEvidence(plant: Plant) {
   const review = identity(plant);
   const citation = plant.citations?.[0];
   if (!review || review.stored !== plant.safety_status || !Array.isArray(plant.citations) || plant.citations.length !== 1 ||
-      citation?.source_name !== 'ASPCA Animal Poison Control - ' + review.name ||
-      citation.source_url !== 'https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/' + plant.id) return;
-  return review;
+      citation?.source_name !== (review.source_name ?? 'ASPCA Animal Poison Control - ' + review.name) ||
+      citation.source_url !== (review.source_url ?? 'https://www.aspca.org/pet-care/animal-poison-control/toxic-and-non-toxic-plants/' + plant.id)) return;
+  if (review.source_url && !review.reviewedOn) return;
+  return { ...review, reviewedOn: review.reviewedOn ?? originalReviewDate };
 }
 
 export function reviewedStatus(plant: Plant): DisplayStatus {

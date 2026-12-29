@@ -1,3 +1,5 @@
+import batch from '../../docs/data/phase-2c-batch.json';
+import { reviewedEvidence } from './evidence';
 import { describe, expect, it } from 'vitest';
 import summary from '../../docs/data/top50-seed-summary.json';
 import { mapPlantRow } from './supabase/plants';
@@ -48,5 +50,51 @@ describe('reviewed catalog', () => {
     const pool = [a, b, find('spider-plant'), find('peruvian-lily'), find('golden-pothos')];
     expect(getSafeAlternatives({ ...find('lily'), alternatives: ['spider-plant', b.id] }, pool)).toEqual([b]);
     expect(getSafeAlternatives(a, pool)).toEqual([]);
+  });
+});
+
+describe('Phase 2C additions', () => {
+  const additions = batch.map(row => mapPlantRow(row, new Map([[row.id, [row]]]),
+    new Map([[row.id, row.alternatives]]))!);
+  const all = [...catalog, ...additions];
+  const calla = additions.find(row => row.id === 'calla-lily')!;
+  it('matches exact evidence, preserving every prior identity and date', () => {
+    expect(new Set(all.map(row => row.id)).size).toBe(62);
+    expect(additions.map(getDisplaySafetyStatus)).toEqual(['non_toxic', 'highly_toxic', 'highly_toxic', 'toxic']);
+    for (const row of all) expect(reviewedEvidence(row)?.reviewedOn).toBe('2026-12-28');
+    expect(calla.safety_status).toBe('unknown');
+    const { matches } = searchPlants(all, '');
+    expect(filterMatches(matches, 'safe_only', 'all').visible).toHaveLength(27);
+    expect(filterMatches(matches, 'toxic_only', 'all').visible).toHaveLength(33);
+    expect(filterMatches(matches, 'toxic_only', 'white').visible.map(m => m.plant.id)).toContain(calla.id);
+    expect(getSafeAlternatives(find('lily'), [calla])).toEqual([]);
+    expect(getSafeAlternatives(calla, additions)).toEqual([additions[0]]);
+  });
+  it('requires explicit storage and exact identity before applying the Calla decision', () => {
+    for (const safety_status of [null, undefined, 'invalid', 'non_toxic', 'highly_toxic', 'mildly_toxic']) {
+      const row = mapPlantRow({ ...calla, safety_status }, new Map([[calla.id, calla.citations]]), new Map())!;
+      expect(getDisplaySafetyStatus(row)).toBe('unknown');
+    }
+    for (const change of [{ scientific_name: 'Other' }, { common_name: 'Other' }, { citations: [] },
+      { citations: find('lily').citations }, { citations: [...calla.citations, ...calla.citations] }]) {
+      const row = { ...calla, ...change };
+      expect(getDisplaySafetyStatus(row)).toBe('unknown');
+      expect(getSafeAlternatives({ ...find('lily'), alternatives: [calla.id] }, [row])).toEqual([]);
+    }
+  });
+  it('keeps shared names selectable and preserves spelling recovery', () => {
+    for (const row of additions) {
+      for (const term of [row.scientific_name, row.common_name, ...row.aka_names]) {
+        expect(searchPlants(all, term).matches.map(m => m.plant.id)).toContain(row.id);
+      }
+    }
+    expect(searchPlants(all, 'sunflower').matches.map(m => m.plant.id)).toEqual(['sunflower', 'common-sunflower']);
+    expect(searchPlants(all, 'lily').matches).toHaveLength(6);
+    expect(searchPlants(all, 'lilies').suggestions).toEqual(['lily']);
+    expect(searchPlants(all, 'daylilies').suggestions).toEqual(['daylily']);
+    for (const term of ['rubber plant', 'calla lily', 'lily', 'sunflower']) {
+      expect(searchPlants(all, term).matches.some(m => m.exact)).toBe(false);
+    }
+    expect(searchPlants(all, 'rubber tree').matches).toEqual([]);
   });
 });
