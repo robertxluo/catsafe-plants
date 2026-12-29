@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import photos from '../src/lib/plant-photos.json' with { type: 'json' };
 import { chromium, webkit } from 'playwright';
 import { fixtureCatalog } from './catalog-fixture.mjs';
 
@@ -93,7 +94,10 @@ async function check(engine, mobile) {
         const image = gallery.getByRole('img', { name: title + ' photo ' + n + ' of 3' });
         await image.scrollIntoViewIfNeeded();
         await image.evaluate(img => img.decode());
-        const file = (id === 'sunflower' ? 'swamp-' : '') + n + '.webp';
+        if (id === 'common-sunflower' && n === 1) {
+          assert.equal(await image.evaluate(img => getComputedStyle(img).objectPosition), '50% 32%');
+        }
+        const file = photos[id][n - 1];
         assert(decodeURIComponent(await image.getAttribute('src')).includes('/plant-photos/' + id + '/' + file));
       }
       await fits();
@@ -102,7 +106,7 @@ async function check(engine, mobile) {
     await visible('Safe alternatives');
     await report.click();
     await dialog.getByRole('combobox').selectOption('Photo');
-    assert((await draft.inputValue()).includes('Photo 3 of 3 — /plant-photos/calla-lily/3.webp'));
+    assert((await draft.inputValue()).includes(`Photo 3 of 3 — /plant-photos/calla-lily/${photos['calla-lily'][2]}`));
     await button('Cancel').click();
     await goto('/plants?page=4');
     await visible('Page 4 of 4');

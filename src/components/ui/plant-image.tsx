@@ -6,6 +6,22 @@ import { Leaf } from 'lucide-react';
 import type { DisplayStatus } from '@/src/lib/plants';
 import { getStatusColor } from '@/src/lib/plants';
 
+// Keep the bloom or canopy visible in both 4:3 cards and square galleries.
+const photoPositions = new Map([
+  ['/plant-photos/aloe/2.webp', '50% 65%'],
+  ['/plant-photos/calla-lily/trumpets.webp', '50% 30%'],
+  ['/plant-photos/common-sunflower/sunfola.jpg', '50% 32%'],
+  ['/plant-photos/lily/3.webp', '50% 27%'],
+  ['/plant-photos/madagascar-dragon-tree/1.webp', '50% 12%'],
+  ['/plant-photos/money-tree/tree.webp', '50% 28%'],
+  ['/plant-photos/money-tree/3.webp', '50% 12%'],
+  ['/plant-photos/parlor-palm/2.webp', '50% 15%'],
+  ['/plant-photos/peace-lily/1.webp', '50% 24%'],
+  ['/plant-photos/snake-plant/3.webp', '50% 12%'],
+  ['/plant-photos/tulip/1.webp', '50% 22%'],
+  ['/plant-photos/yucca/2.webp', '50% 79%'],
+]);
+
 interface PlantImageProps {
   src: string | null;
   alt: string;
@@ -62,6 +78,7 @@ export function PlantImage({
           width={width}
           height={height}
           className={imageClassName}
+          style={{ objectPosition: photoPositions.get(src) }}
           loading={loading}
           fetchPriority={fetchPriority}
           sizes={sizes}

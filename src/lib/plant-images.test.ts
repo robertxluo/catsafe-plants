@@ -21,9 +21,12 @@ describe('curated catalog', () => {
       const plant = mapPlantRow({ id, primary_image_url: retired, photo_urls: [retired] }, new Map(), new Map());
       const folder = '/plant-photos/' + id;
       const files = catalog[id as keyof typeof catalog].map(file => folder + '/' + file);
+      const section = credits.split(`<h2 id="${id}">`)[1]?.split('</ol>')[0] ?? '';
+      const linked = Array.from(section.matchAll(/href="(\/plant-photos\/[^"]+\.(?:jpg|webp))"/g), match => match[1]);
+      expect(linked, id).toEqual(files);
+      expect(new Set(files).size, id).toBe(3);
       for (const file of files) {
         expect(existsSync('public' + file)).toBe(true);
-        expect(credits.includes('href="' + file + '"'), file).toBe(true);
       }
       if (id === 'sunflower') expect(files.every(file => file.includes('/swamp-'))).toBe(true);
       expect(files, id).toHaveLength(3);
