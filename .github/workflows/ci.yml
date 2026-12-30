@@ -87,5 +87,19 @@ jobs:
           WRANGLER_OUTPUT_FILE_PATH="$output" ./node_modules/.bin/wrangler versions upload --config static.json --message "$GITHUB_SHA"
           version=$(jq -er 'select(.type == "version-upload" and .worker_name == "cat-scout") | .version_id | strings | select(length == 36)' "$output")
           ./node_modules/.bin/wrangler versions deploy "$version@100%" --config static.json --message "$GITHUB_SHA" --yes
+      - name: Wait for the exported homepage at the production edge
+        env:
+          WORKSPACE: ${{ steps.export.outputs.workspace }}
+        run: |
+          expected="$WORKSPACE/dist/client/index.html"
+          actual="$RUNNER_TEMP/live.html"
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 10 https://catscout.app/ -o "$actual" && cmp -s "$expected" "$actual"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Production did not serve the uploaded homepage"
+          exit 1
       - name: Smoke-test production
         run: npm run smoke:deploy -- --base-url=https://catscout.app

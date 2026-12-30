@@ -161,7 +161,7 @@ async function run() {
 
   assertCondition(
     Boolean(baseUrl),
-    'Missing or invalid --base-url. Example: npm run smoke:deploy -- --base-url=https://catsafe.robertluo.dev/'
+    'Missing or invalid --base-url. Example: npm run smoke:deploy -- --base-url=https://catscout.app/'
   );
 
   const browser = await chromium.launch({ headless: true });
@@ -206,11 +206,14 @@ async function run() {
 
     printStep('Checking urgent help before search and during a miss');
     await page.waitForLoadState('load');
+    // HTML can arrive before the client has attached button handlers.
+    await expectVisible(page.locator('main button:has(img)'), 'hydrated home catalog');
     await checkUrgentHelp(page);
     const searchableQuery = await findHomeQueryWithResults(page, searchInput);
     await searchInput.fill('zzzxqvnotplant987');
     await expectVisible(page.getByText(/no plants found/i), 'home empty-state message');
 
+    printStep('Checking urgent help with empty results');
     await checkUrgentHelp(page);
     assertCondition((await searchInput.inputValue()) === 'zzzxqvnotplant987', 'Help changed the search.');
     await expectVisible(page.getByText(/no plants found/i), 'preserved search results');
@@ -277,6 +280,9 @@ async function run() {
     );
 
     printStep('Smoke deploy checks passed.');
+  } catch (error) {
+    for (const entry of runtimeErrors) console.error(summarizeErrorEntry(entry));
+    throw error;
   } finally {
     await context.close();
     await browser.close();
