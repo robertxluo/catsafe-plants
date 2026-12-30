@@ -122,35 +122,37 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:3147/ -o /dev/null
           npm run smoke:deploy -- --base-url=http://127.0.0.1:3147
+      - name: Assemble both releases and check for conflicting assets
+        env:
+          WORKSPACE: ${{ steps.export.outputs.workspace }}
+        run: node scripts/workers/static/release.mjs prepare "$WORKSPACE"
       - name: Check main still points to this commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-      - name: Publish the verified Worker version without changing routes
-        working-directory: ${{ steps.export.outputs.workspace }}
-        env:
+      - name: Prepare live pages with both releases' assets
+        env: &publish
+          WORKSPACE: ${{ steps.export.outputs.workspace }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          output="$RUNNER_TEMP/upload.jsonl"
-          WRANGLER_OUTPUT_FILE_PATH="$output" ./node_modules/.bin/wrangler versions upload --config static.json --message "$GITHUB_SHA"
-          version=$(jq -er 'select(.type == "version-upload" and .worker_name == "cat-scout") | .version_id | strings | select(length == 36)' "$output")
-          ./node_modules/.bin/wrangler versions deploy "$version@100%" --config static.json --message "$GITHUB_SHA" --yes
-      - name: Wait for the exported homepage at the production edge
+        run: bash scripts/workers/static/publish.sh prepare
+      - name: Verify both asset sets before and after the propagation window
         env:
           WORKSPACE: ${{ steps.export.outputs.workspace }}
         run: |
-          expected="$WORKSPACE/dist/client/index.html"
-          actual="$RUNNER_TEMP/live.html"
-          for attempt in {1..12}; do
-            if curl -fsS --max-time 10 https://catscout.app/ -o "$actual" && cmp -s "$expected" "$actual" &&
-               curl -fsS --max-time 10 https://catscout.app/catalog.sha256 -o "$RUNNER_TEMP/live.sha256" &&
-               cmp -s "$WORKSPACE/dist/client/catalog.sha256" "$RUNNER_TEMP/live.sha256"; then
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::error::Production did not serve the uploaded homepage and catalog fingerprint"
-          exit 1
+          node scripts/workers/static/release.mjs bridge "$WORKSPACE"
+          sleep 60
+          node scripts/workers/static/release.mjs bridge "$WORKSPACE"
+      - name: Recheck main before switching pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+      - name: Publish new pages with the same assets
+        env: *publish
+        run: bash scripts/workers/static/publish.sh publish
+      - name: Verify live pages, fingerprint and both asset sets
+        env:
+          WORKSPACE: ${{ steps.export.outputs.workspace }}
+        run: node scripts/workers/static/release.mjs final "$WORKSPACE"
       - name: Smoke-test production
         run: npm run smoke:deploy -- --base-url=https://catscout.app

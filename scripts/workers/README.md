@@ -18,16 +18,24 @@ cd "$PRODUCTION_WORKSPACE"
 node_modules/.bin/wrangler dev --local --config static.json --ip 127.0.0.1 --port 3147
 ```
 
-Run `npm run smoke:deploy -- --base-url=http://127.0.0.1:3147` in the repository. Stop the local server. For an authorized update of the existing production Worker, use the following commands in the production workspace. Review the dry run and verify the current version and routes before publishing. Keep both the Cloudflare Single Redirect and the Netlify rules in place.
+Run `npm run smoke:deploy -- --base-url=http://127.0.0.1:3147` in the repository.
+
+### Publishing and recovery
+
+Use [Actions → CI](https://github.com/robertxluo/catsafe-plants/actions/workflows/ci.yml) on main with mode `rebuild` for manual releases. A direct Wrangler deploy of the fresh export would bypass the protections below.
+
+1. The runner reconstructs the live release from `/release-assets.json`, a sorted inventory of paths and SHA-256 hashes. It reuses byte-identical local files and verifies downloads for the rest. The original single-stage release has a one-time pinned inventory digest. An unknown release, invalid file or conflicting static URL blocks publishing.
+2. The `prepare` version serves the live HTML, data and catalog fingerprint with both sets of `/_next/static/` assets. Only known files get immutable caching. If there are more than 99 such paths, all use default revalidation.
+3. The runner compares the homepage, fingerprint, inventory and every shared asset against the local bytes twice, at least 60 seconds apart. A single location cannot prove global propagation. It checks the branch head again before publishing new pages.
+4. The `publish` version switches to new pages with the same static assets. The runner repeats the byte checks and browser smoke test. Only the native assets appear in each inventory, bounding retention to one previous release. Older tabs may need a refresh after multiple deployments.
+
+To rehearse locally, run the following from the repository root with a fresh production workspace. It reads the live site and only writes local files. Run once per workspace.
 
 ```sh
-node_modules/.bin/wrangler deployments status --config static.json
-node_modules/.bin/wrangler triggers deploy --config static.json --dry-run --show-diff
-node_modules/.bin/wrangler deploy --config static.json --dry-run
-node_modules/.bin/wrangler deploy --config static.json
+node scripts/workers/static/release.mjs prepare "$PRODUCTION_WORKSPACE"
 ```
 
-Record the new version and repeat the smoke and redirect checks in the [release checklist](../../README.md#production-deployments).
+Serve `prepare.json` and `static.json` in turn with Wrangler as above, then smoke-test each. If preparation fails after switching traffic, the previous pages remain active. If the new pages fail, pause publishing and roll back to the matching verified `prepare` version in Cloudflare. That version has both asset sets. Recheck the site, fingerprint and redirects before resuming. Keep the [Netlify fallback](../../README.md#rollback) available.
 
 ## Static verification
 

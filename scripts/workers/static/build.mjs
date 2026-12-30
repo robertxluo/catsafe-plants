@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { catalogDigest, verifiedMarker } from './catalog-digest.mjs';
+import { headers } from './release.mjs';
 import { generateImages } from './images.mjs';
 import photos from '../../../src/lib/plant-photos.json' with { type: 'json' };
 
@@ -107,7 +108,6 @@ write(out + 'sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
   sitemap.map(item => '<url><loc>' + item.url.replaceAll('&', '&amp;') + '</loc><changefreq>' +
     item.changeFrequency + '</changefreq><priority>' + item.priority + '</priority></url>').join('\n') + '</urlset>\n');
 const indexing = production ? '' : '/*\n  X-Robots-Tag: noindex\n';
-write(out + '_headers', indexing + '/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n');
 const directory = read(out + 'plants.html');
 assert.equal(directory.match(/<button\b[^>]*aria-label="Open details for /g)?.length, 20);
 for (const route of ['index', 'plants', 'how-it-works', ...ids.map(id => 'plants/' + id)]) {
@@ -117,6 +117,7 @@ if (production) {
   write(out + 'catalog.sha256', verifiedMarker(baseline, await catalogDigest(origin, key)));
 }
 const assets = readdirSync(file(out), { recursive: true }).filter(name => statSync(file(out + name)).isFile());
+write(out + '_headers', indexing + headers(assets));
 assert(assets.length < 20000);
 for (const asset of assets) {
   assert(statSync(file(out + asset)).size <= 25 * 1024 * 1024, asset);

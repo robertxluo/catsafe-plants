@@ -62,7 +62,7 @@ Run `npm run test:run` and check the profile with an existing cache and in a fre
 
 ### Automatic releases
 
-GitHub Actions runs the deploy job after CI passes on pushes to `main`. The `cat-scout` GitHub environment allows only that branch. Store the two Supabase values above and `CLOUDFLARE_API_TOKEN` as environment secrets, plus `CLOUDFLARE_ACCOUNT_ID` as an environment variable. The token needs Individual Workers Editor for cat-scout only. The job uploads a version and sends it all traffic without editing domain bindings.
+GitHub Actions runs the deploy job after CI passes on pushes to `main`. The `cat-scout` GitHub environment allows only that branch. Store the two Supabase values above and `CLOUDFLARE_API_TOKEN` as environment secrets, plus `CLOUDFLARE_ACCOUNT_ID` as an environment variable. The token needs Individual Workers Editor for cat-scout only. The [two-stage release](scripts/workers/README.md#publishing-and-recovery) makes old and new static assets available together, verifies them, then switches the pages without editing domain bindings.
 
 ### Catalog updates
 
@@ -83,6 +83,6 @@ A failed preflight leaves production unchanged. A failed live smoke check requir
 
 ### Rollback
 
-Set the GitHub repository variable `PAUSE_CAT_SCOUT` to `true` to pause new releases and check for in-flight deployments. In Cloudflare, roll back cat-scout to the last known-good version. Verify the apex and redirects again before resuming releases.
+Set the GitHub repository variable `PAUSE_CAT_SCOUT` to `true` to pause new releases and check for in-flight deployments. In Cloudflare, prefer the verified `prepare` version for the affected release to restore the previous pages with both sets of assets. Verify the apex and redirects again before resuming releases.
 
 Keep Netlify connected to main with the Next.js plugin, `npm run build` and `.next`. The old hostname redirects through netlify.toml. Smoke-test the immutable pre-redirect Netlify deploy URL before restoring it. Publishing that deploy restores the old host only. Moving the apex back needs a separate domain and TLS change. Avoid redirect loops and verify both hosts before changing traffic.
