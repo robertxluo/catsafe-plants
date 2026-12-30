@@ -1,0 +1,10 @@
+import Profile from './profile';
+import routes from '../routes.json';
+
+export function generateStaticParams() {
+  return routes.map(id => ({ id }));
+}
+
+export default function Page() {
+  return <Profile />;
+}

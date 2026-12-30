@@ -56,54 +56,19 @@ To change a gallery, update its local files, the ordered list and the correspond
 
 Run `npm run test:run` and check the profile with an existing cache and in a fresh browser. No storage service, import job or database update is needed.
 
-## Netlify Deployment Setup (SSR/Hybrid)
-1. Connect repository to Netlify.
-2. Verify build settings in the Netlify dashboard:
-   - Build command: `npm run build`
-   - Publish directory: `.next`
-3. Confirm plugin:
-   - `@netlify/plugin-nextjs`
-4. Confirm branch strategy:
-   - `main` -> Production
-   - Pull requests -> Deploy Preview
+## Production deployments
 
-## Deployment Status
-- As of `2026-02-22`, the product owner confirmed:
-  - Repository is linked to Netlify.
-  - At least one Netlify deployment completed successfully.
-- Production URL: `https://catsafe.robertluo.dev/`
+[Cat Scout](https://catscout.app) serves static assets from the Cloudflare Worker `cat-scout`. The [static build instructions](scripts/workers/README.md) cover local testing and manual recovery. The export needs Node 24, `npm ci`, the production `NEXT_PUBLIC_SUPABASE_URL` and its read-only `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never use a service role key. Rebuild when the catalog changes, including data-only corrections.
 
-## Required Environment Variables By Context
+### Release checklist
 
-| Context | `NEXT_PUBLIC_SUPABASE_URL` | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |
-| --- | --- | --- |
-| Production | Production Supabase URL | Production Supabase publishable key |
-| Deploy Preview | Preview Supabase URL | Preview Supabase publishable key |
+1. Run `npm run audit:citations`, `npm run lint`, `npm run test:run` and `npm run build`.
+2. Smoke-test the static export locally and run `npm run smoke:deploy -- --base-url=https://catscout.app` after release.
+3. Open `/plants?q=lily` on www.catscout.app and catsafe.robertluo.dev. Both should redirect permanently to the matching HTTPS apex URL with the query intact.
+4. Check search, empty results, filters, pagination, profile photos and evidence.
 
-Optional:
-- `CITATION_AUDIT_TIMEOUT_MS` (defaults to `10000`)
+### Rollback
 
-## Release Checklist
-Run this sequence before production publish:
-1. `npm run audit:citations`
-2. `npm run lint`
-3. `npm run build`
-4. `npm run smoke:deploy -- --base-url=<netlify-preview-url>`
-5. Open the Netlify deploy preview URL and spot-check:
-   - Home search happy path + empty state
-   - Detail evidence + alternatives
-   - Directory filters + pagination
+Pause automated publishing and check for in-flight deployments. In Cloudflare, roll back cat-scout to the last known-good version. Verify the apex and redirects again before resuming releases.
 
-After production deploy:
-1. `npm run smoke:deploy -- --base-url=https://catsafe.robertluo.dev/`
-2. Spot-check the same critical path on production:
-   - Home search happy path + empty state
-   - Detail evidence + alternatives
-   - Directory filters + pagination
-
-## Rollback / Incident Basics
-If production smoke fails:
-1. Roll back to the last known-good Netlify deploy from the Netlify dashboard.
-2. Re-run smoke checks on the rolled-back deploy URL.
-3. Validate Production env variables were not changed unintentionally.
-4. Open a follow-up task in `docs/TASKS.md` with exact failure details.
+Keep Netlify connected to main with the Next.js plugin, `npm run build` and `.next`. The old hostname redirects through netlify.toml. Smoke-test the immutable pre-redirect Netlify deploy URL before restoring it. Publishing that deploy restores the old host only. Moving the apex back needs a separate domain and TLS change. Avoid redirect loops and verify both hosts before changing traffic.

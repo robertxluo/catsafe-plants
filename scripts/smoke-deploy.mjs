@@ -42,6 +42,7 @@ function printStep(message) {
 }
 
 function summarizeErrorEntry(entry) {
+  if (entry.type === 'http') return 'HTTP ' + entry.message;
   if (entry.type === 'pageerror') {
     return `pageerror: ${entry.message}`;
   }
@@ -58,6 +59,22 @@ async function expectVisible(locator, description) {
   } catch {
     throw new Error(`Expected ${description} to be visible.`);
   }
+}
+
+async function checkRenderedDirectory(page, baseUrl) {
+  const response = await page.goto(buildUrl(baseUrl, '/plants'), { waitUntil: 'domcontentloaded' });
+  assertCondition(response?.ok(), 'Directory request failed.');
+  assertCondition(new URL(response.url()).origin === new URL(baseUrl).origin, 'Directory switched hosts.');
+  // Read the response before a client retry can hide a failed server fetch.
+  const html = await response.text();
+  assertCondition(/<button\b[^>]*aria-label="Open details for /.test(html), 'No server-rendered plant cards.');
+}
+
+async function checkImage(locator, description) {
+  const image = locator.first();
+  await expectVisible(image, description);
+  await image.scrollIntoViewIfNeeded();
+  await image.evaluate(element => element.decode());
 }
 
 async function checkUrgentHelp(page) {
@@ -156,6 +173,16 @@ async function run() {
     printStep('Using local catalog fixtures');
   }
   const runtimeErrors = [];
+  page.on('response', response => {
+    if (response.status() < 400) return;
+    const url = new URL(response.url());
+    if (url.origin !== new URL(baseUrl).origin) return;
+    const ray = response.headers()['cf-ray'];
+    runtimeErrors.push({
+      type: 'http',
+      message: [response.status(), response.request().resourceType(), url.pathname, ray].filter(Boolean).join(' '),
+    });
+  });
 
   page.on('pageerror', (error) => {
     runtimeErrors.push({ type: 'pageerror', message: error.message });
@@ -170,6 +197,8 @@ async function run() {
   try {
     printStep(`Navigating to home: ${baseUrl}`);
     await page.goto(baseUrl, { waitUntil: 'domcontentloaded' });
+    assertCondition(new URL(page.url()).origin === new URL(baseUrl).origin, 'Home switched hosts.');
+    await checkImage(page.locator('img[src*="cat-landing"]'), 'home hero image');
     await expectVisible(page.getByRole('heading', { name: /is this plant safe for your cat/i }), 'home hero heading');
 
     const searchInput = page.getByRole('combobox', { name: /search plants by name/i });
@@ -196,6 +225,7 @@ async function run() {
     await openHomeSearchResult(page, searchInput, searchableQuery);
     console.log(`[smoke] Opened detail from query "${searchableQuery}".`);
     await expectVisible(page.getByText(/^Evidence$/i), 'detail evidence section');
+    await checkImage(page.locator('[aria-label$="image carousel"] img'), 'profile photo');
     await expectVisible(page.getByRole('link', { name: /open source/i }), 'detail source link');
 
     await page.getByRole('link', { name: 'View evidence' }).click();
@@ -211,7 +241,10 @@ async function run() {
     ), 'Shopping preceded evidence.');
 
     printStep('Checking directory filter and toxic-detail alternatives');
-    await page.goto(buildUrl(baseUrl, '/plants'), { waitUntil: 'domcontentloaded' });
+    await checkRenderedDirectory(page, baseUrl);
+    // The inert snapshot is replaced during hydration. Decode the interactive card's image.
+    const cards = page.getByRole('button', { name: /^Open details for / });
+    await checkImage(cards.first().locator('img'), 'directory photo');
     await page.waitForSelector('h1:has-text("Plant Directory")', { timeout: 45000 });
     const directorySearch = page.getByRole('searchbox', { name: 'Search plant directory' });
     await checkSuggestedSearch(page, directorySearch, 'lilies', 'lily',
@@ -229,7 +262,7 @@ async function run() {
     await expectVisible(page.getByRole('heading', { name: /safe alternatives/i }), 'safe alternatives section');
 
     printStep('Checking directory pagination');
-    await page.goto(buildUrl(baseUrl, '/plants'), { waitUntil: 'domcontentloaded' });
+    await page.goto(buildUrl(baseUrl, '/plants'), { waitUntil: 'load' });
     const paginationFooter = page.getByRole('navigation', { name: /pagination footer/i });
     await expectVisible(paginationFooter, 'footer pagination controls');
     const nextButton = paginationFooter.getByRole('button', { name: /^next$/i });

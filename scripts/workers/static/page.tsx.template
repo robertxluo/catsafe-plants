@@ -1,0 +1,12 @@
+import { Directory } from './directory';
+import { loadPlantsFromSupabase } from '@/src/lib/supabase/plants';
+import ids from './ids.json';
+
+export default async function PlantsPage() {
+  const plants = await loadPlantsFromSupabase();
+  const byId = new Map(plants.map(plant => [plant.id, plant]));
+  if (plants.length !== ids.length || ids.some(id => !byId.get(id)?.citations.length)) {
+    throw new Error('Incomplete directory snapshot or missing sources');
+  }
+  return <Directory plants={plants} />;
+}

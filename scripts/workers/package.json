@@ -1,0 +1,33 @@
+{
+  "name": "cat-scout-workers-trial",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "check": "vinext check",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 3147 --strictPort"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.8.0",
+    "@supabase/supabase-js": "2.95.3",
+    "framer-motion": "12.38.0",
+    "lucide-react": "0.563.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-server-dom-webpack": "19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.72.4",
+    "@tailwindcss/postcss": "4.1.18",
+    "@vinext/cloudflare": "1.5.1",
+    "@vitejs/plugin-react": "6.0.1",
+    "@vitejs/plugin-rsc": "0.5.41",
+    "tailwindcss": "4.1.18",
+    "vinext": "1.4.9",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
+  }
+}

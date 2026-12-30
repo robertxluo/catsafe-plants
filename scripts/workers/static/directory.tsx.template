@@ -1,0 +1,28 @@
+'use client';
+
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { PlantsDirectoryView } from '@/src/components/plants-directory-view';
+import type { Plant } from '@/src/lib/plants';
+
+function InteractiveDirectory({ plants }: { plants: Plant[] }) {
+  const query = useSearchParams().toString();
+  const [snapshot] = useState(query ? undefined : plants);
+  return <PlantsDirectoryView initialPlants={snapshot} query={query} />;
+}
+
+// Only the interactive tree reads URL state. Never accept input into a discarded fallback.
+export function Directory({ plants }: { plants: Plant[] }) {
+  return (
+    <Suspense fallback={
+      <div id="directory-snapshot" inert aria-hidden="true">
+        <script dangerouslySetInnerHTML={{ __html:
+          "if (location.search) document.getElementById('directory-snapshot').hidden = true;"
+        }} />
+        <PlantsDirectoryView initialPlants={plants} placeholder />
+      </div>
+    }>
+      <InteractiveDirectory plants={plants} />
+    </Suspense>
+  );
+}

@@ -13,18 +13,19 @@ async function check(engine, mobile) {
   const state = await fixtureCatalog(page, base);
   const errors = [];
   const warnings = new Set();
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', error => errors.push([page.url(), error.message]));
   page.on('console', entry => {
     if (engine === webkit && entry.text() === 'Viewport argument key "interactive-widget" not recognized and ignored.') {
       warnings.add(entry.text());
       return;
     }
-    if (entry.type() === 'error' && !state.offline) errors.push(entry.text());
+    if (entry.type() === 'error' && !state.offline) errors.push([page.url(), entry.text()]);
   });
   page.setDefaultTimeout(7500);
   const button = name => page.getByRole('button', { name, exact: true });
   const visible = text => page.getByText(text, { exact: true }).first().waitFor();
-  const goto = path => page.goto(base + path);
+  // Allow the local image emulator to finish before the next full navigation.
+  const goto = path => page.goto(base + path, { waitUntil: 'load', timeout: 30000 });
   const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
   try {
@@ -68,8 +69,8 @@ async function check(engine, mobile) {
     await fits();
     await button('Urgent help').click();
     await button('Close urgent help').click();
-    await page.waitForLoadState('networkidle');
-    await page.goBack();
+    await button('Close urgent help').waitFor({ state: 'hidden' });
+    await page.goBack({ waitUntil: 'domcontentloaded' });
     await visible('Severity unconfirmed');
     await goto('/plants/spider-plant');
     await visible('Evidence incomplete');
@@ -132,7 +133,7 @@ async function check(engine, mobile) {
     await visible('No plants found for that name');
     await page.locator('footer a[href="/how-it-works"]').click();
     await page.getByRole('heading', { level: 1, name: 'How Cat Scout works' }).waitFor();
-    await page.waitForLoadState('networkidle');
+    await page.waitForURL(base + '/how-it-works', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => localStorage.clear());
     state.offline = true;
     await goto('/plants/golden-pothos');

@@ -1,0 +1,20 @@
+import { loadPlantsFromSupabase } from '@/src/lib/supabase/plants';
+import routes from '@/src/app/plants/routes.json';
+import type { Plant } from '@/src/lib/plants';
+
+const ids = new Set(routes);
+
+// Share concurrent reads only. A later visit must see corrections and removals.
+let pending: Promise<Plant[]> | undefined;
+export async function loadPlants(_requiredId?: string): Promise<Plant[]> {
+  pending ??= loadPlantsFromSupabase(AbortSignal.timeout(15000))
+    .then(plants => {
+      // New IDs need their own exported page before we can link to them.
+      const available = plants.filter(plant => ids.has(plant.id));
+      if (!available.length) throw new Error();
+      return available;
+    })
+    .catch(() => { throw new Error('Unable to load plant data. Please try again.'); })
+    .finally(() => { pending = undefined; });
+  return pending;
+}

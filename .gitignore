@@ -67,3 +67,6 @@ node_modules/
 /artifacts/
 /output/playwright/
 .codex/.env.local
+
+# Local Cloudflare state
+/.wrangler/
