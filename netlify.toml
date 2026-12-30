@@ -7,3 +7,15 @@
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
+
+[[redirects]]
+  from = "http://catsafe.robertluo.dev/*"
+  to = "https://catscout.app/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://catsafe.robertluo.dev/*"
+  to = "https://catscout.app/:splat"
+  status = 301
+  force = true
