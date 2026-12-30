@@ -4,9 +4,53 @@ on:
   push:
     branches: ['**']
   pull_request:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Catalog release on main
+        type: choice
+        required: true
+        default: rebuild
+        options:
+          - rebuild
+          - check
 
 jobs:
+  catalog:
+    if: >-
+      github.ref == 'refs/heads/main' && vars.PAUSE_CAT_SCOUT != 'true' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'check'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    environment:
+      name: cat-scout
+      deployment: false
+    outputs:
+      rebuild: ${{ steps.compare.outputs.rebuild }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - id: compare
+        name: Compare Supabase with the deployed catalog
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/workers/static/catalog-digest.mjs check
+
   verify:
+    needs: catalog
+    if: >-
+      !cancelled() && (github.event_name == 'push' || github.event_name == 'pull_request' ||
+      (github.event_name == 'workflow_dispatch' && inputs.mode == 'rebuild' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'schedule' && needs.catalog.result == 'success' && needs.catalog.outputs.rebuild == 'true'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,7 +76,10 @@ jobs:
 
   deploy:
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PAUSE_CAT_SCOUT != 'true'
+    if: >-
+      !cancelled() && needs.verify.result == 'success' &&
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      vars.PAUSE_CAT_SCOUT != 'true'
     runs-on: ubuntu-24.04 # Playwright 1.58 supports this Chromium host.
     timeout-minutes: 20
     permissions:
@@ -61,6 +108,8 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
         run: |
+          CATALOG_DIGEST="$(node scripts/workers/static/catalog-digest.mjs digest)"
+          export CATALOG_DIGEST
           npm run audit:citations
           node scripts/workers/static/build.mjs production
       - name: Test export locally
@@ -94,12 +143,14 @@ jobs:
           expected="$WORKSPACE/dist/client/index.html"
           actual="$RUNNER_TEMP/live.html"
           for attempt in {1..12}; do
-            if curl -fsS --max-time 10 https://catscout.app/ -o "$actual" && cmp -s "$expected" "$actual"; then
+            if curl -fsS --max-time 10 https://catscout.app/ -o "$actual" && cmp -s "$expected" "$actual" &&
+               curl -fsS --max-time 10 https://catscout.app/catalog.sha256 -o "$RUNNER_TEMP/live.sha256" &&
+               cmp -s "$WORKSPACE/dist/client/catalog.sha256" "$RUNNER_TEMP/live.sha256"; then
               exit 0
             fi
             sleep 5
           done
-          echo "::error::Production did not serve the uploaded homepage"
+          echo "::error::Production did not serve the uploaded homepage and catalog fingerprint"
           exit 1
       - name: Smoke-test production
         run: npm run smoke:deploy -- --base-url=https://catscout.app

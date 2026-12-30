@@ -4,6 +4,7 @@ import { cpSync, mkdtempSync, readFileSync, readdirSync, renameSync, statSync, w
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { catalogDigest, verifiedMarker } from './catalog-digest.mjs';
 import { generateImages } from './images.mjs';
 import photos from '../../../src/lib/plant-photos.json' with { type: 'json' };
 
@@ -19,6 +20,7 @@ if (hosted) {
   assert(origin === 'https://ednmzkwskpsptqkhemwt.supabase.co', 'Unexpected Supabase project');
   assert(key?.startsWith('sb_publishable_'), 'Publishable key required');
 }
+const baseline = production ? (process.env.CATALOG_DIGEST ?? await catalogDigest(origin, key)) : null;
 const env = {
   PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
   NEXT_PUBLIC_SUPABASE_URL: origin, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key,
@@ -110,6 +112,9 @@ const directory = read(out + 'plants.html');
 assert.equal(directory.match(/<button\b[^>]*aria-label="Open details for /g)?.length, 20);
 for (const route of ['index', 'plants', 'how-it-works', ...ids.map(id => 'plants/' + id)]) {
   for (const suffix of ['.html', '.txt']) assert(statSync(file(out + route + suffix)).size > 0);
+}
+if (production) {
+  write(out + 'catalog.sha256', verifiedMarker(baseline, await catalogDigest(origin, key)));
 }
 const assets = readdirSync(file(out), { recursive: true }).filter(name => statSync(file(out + name)).isFile());
 assert(assets.length < 20000);

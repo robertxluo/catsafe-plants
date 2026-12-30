@@ -58,13 +58,21 @@ Run `npm run test:run` and check the profile with an existing cache and in a fre
 
 ## Production deployments
 
-[Cat Scout](https://catscout.app) serves static assets from the Cloudflare Worker `cat-scout`. The [static build instructions](scripts/workers/README.md) cover local testing and manual recovery. The export needs Node 24, `npm ci`, the production `NEXT_PUBLIC_SUPABASE_URL` and its read-only `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never use a service role key. Rebuild when the catalog changes, including data-only corrections.
+[Cat Scout](https://catscout.app) serves static assets from the Cloudflare Worker `cat-scout`. The [static build instructions](scripts/workers/README.md) cover local testing and manual recovery. The export needs Node 24, `npm ci`, the production `NEXT_PUBLIC_SUPABASE_URL` and its read-only `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never use a service role key.
 
 ### Automatic releases
 
 GitHub Actions runs the deploy job after CI passes on pushes to `main`. The `cat-scout` GitHub environment allows only that branch. Store the two Supabase values above and `CLOUDFLARE_API_TOKEN` as environment secrets, plus `CLOUDFLARE_ACCOUNT_ID` as an environment variable. The token needs Individual Workers Editor for cat-scout only. The job uploads a version and sends it all traffic without editing domain bindings.
 
-For a data-only update, rerun the successful workflow on the current main commit. A failed preflight leaves production unchanged. A failed live smoke check requires manual investigation and possibly rollback.
+### Catalog updates
+
+At 00:17, 06:17, 12:17 and 18:17 UTC, CI compares a stable SHA-256 fingerprint of the public plants, citations and alternatives tables with [the live fingerprint](https://catscout.app/catalog.sha256). Unchanged data skips installation, verification and deployment. A difference or a missing marker (404) triggers the normal release from main. Failed or truncated reads stop the check. The release compares the catalog before citation validation and after export, aborting on drift. New or removed plants still require a matching photo manifest.
+
+For urgent changes, open [Actions → CI](https://github.com/robertxluo/catsafe-plants/actions/workflows/ci.yml), choose **Run workflow**, select `main` and use `rebuild` to publish regardless of the fingerprint. Choose `check` for a read-only comparison. The CLI equivalents are `gh workflow run ci.yml --ref main -f mode=rebuild` and `gh workflow run ci.yml --ref main -f mode=check`.
+
+[GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) can run late. For public repositories GitHub disables schedules after 60 days without repository activity. Re-enable the workflow in Actions if needed. The pause variable below also suppresses scheduled checks.
+
+A failed preflight leaves production unchanged. A failed live smoke check requires manual investigation and possibly rollback.
 
 ### Release checklist
 
