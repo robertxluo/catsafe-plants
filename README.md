@@ -60,6 +60,12 @@ Run `npm run test:run` and check the profile with an existing cache and in a fre
 
 [Cat Scout](https://catscout.app) serves static assets from the Cloudflare Worker `cat-scout`. The [static build instructions](scripts/workers/README.md) cover local testing and manual recovery. The export needs Node 24, `npm ci`, the production `NEXT_PUBLIC_SUPABASE_URL` and its read-only `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Never use a service role key. Rebuild when the catalog changes, including data-only corrections.
 
+### Automatic releases
+
+GitHub Actions runs the deploy job after CI passes on pushes to `main`. The `cat-scout` GitHub environment allows only that branch. Store the two Supabase values above and `CLOUDFLARE_API_TOKEN` as environment secrets, plus `CLOUDFLARE_ACCOUNT_ID` as an environment variable. The token needs Individual Workers Editor for cat-scout only. The job uploads a version and sends it all traffic without editing domain bindings.
+
+For a data-only update, rerun the successful workflow on the current main commit. A failed preflight leaves production unchanged. A failed live smoke check requires manual investigation and possibly rollback.
+
 ### Release checklist
 
 1. Run `npm run audit:citations`, `npm run lint`, `npm run test:run` and `npm run build`.
@@ -69,6 +75,6 @@ Run `npm run test:run` and check the profile with an existing cache and in a fre
 
 ### Rollback
 
-Pause automated publishing and check for in-flight deployments. In Cloudflare, roll back cat-scout to the last known-good version. Verify the apex and redirects again before resuming releases.
+Set the GitHub repository variable `PAUSE_CAT_SCOUT` to `true` to pause new releases and check for in-flight deployments. In Cloudflare, roll back cat-scout to the last known-good version. Verify the apex and redirects again before resuming releases.
 
 Keep Netlify connected to main with the Next.js plugin, `npm run build` and `.next`. The old hostname redirects through netlify.toml. Smoke-test the immutable pre-redirect Netlify deploy URL before restoring it. Publishing that deploy restores the old host only. Moving the apex back needs a separate domain and TLS change. Avoid redirect loops and verify both hosts before changing traffic.
