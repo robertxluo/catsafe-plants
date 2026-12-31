@@ -1,29 +1,70 @@
 # Cat Scout
 
-Cat Scout helps cat owners quickly verify whether common houseplants are safe for cats, view source-backed evidence, and discover safer alternatives.
+Cat Scout helps cat owners check a plant before bringing it home. Search by the name on the nursery label, compare photos, and see which sources support the rating.
 
-## Canonical Project Docs
-- Project brief and technical constraints: `docs/PROJECT.md`
-- Atomic launch backlog: `docs/TASKS.md`
-- Product requirements: `docs/PRD.md`
+[**Try Cat Scout**](https://catscout.app) · [Browse the directory](https://catscout.app/plants) · [How ratings work](https://catscout.app/how-it-works)
 
-## Runtime Policy
-- Required Node version: `24.x`
-- Runtime is pinned in:
-  - `package.json` (`engines.node`)
-  - `.nvmrc`
+<p>
+  <img src="docs/screenshots/home-desktop.png" width="74%" alt="Desktop homepage with a plant search box between white orchids and an orange tabby">
+  <img src="docs/screenshots/profile-mobile.png" width="23.5%" alt="Mobile Swiss Cheese Plant profile with its scientific name, rating, evidence link and photo gallery">
+</p>
 
-## Local Setup
-1. Install Node `24.x`.
-2. Install dependencies:
-   - `npm install`
-3. Create `.env.local` with:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-4. Start the app:
-   - `npm run dev`
-5. Open:
-   - `http://localhost:3000`
+[Mobile photo credits and licenses](https://catscout.app/plant-photos/credits#swiss-cheese-plant) · Maja Dumat, David J. Stang and Giorgio Marini
+
+## What you can do
+
+- **Find a plant.** Search by common name, botanical name or alias. Try `monstera delicosa` to see how Cat Scout handles a misspelling.
+- **Check the match.** Compare three photos on the [Swiss Cheese Plant profile](https://catscout.app/plants/swiss-cheese-plant), then follow **View evidence** to see the source behind the rating.
+- **Explore alternatives.** Filter the directory by safety rating and flower color, or browse suggested alternatives on a plant profile.
+- **Get urgent help.** The header keeps emergency contact information available even if the catalog fails to load.
+
+## How it works
+
+Cat Scout uses Next.js, React, TypeScript and Tailwind CSS. Supabase stores the catalog, citations and alternatives. Cloudflare Workers serves the static production build.
+
+### A typo can suggest a plant, but it can't select one
+
+The [search logic](src/lib/plant-search.ts) tries direct matches first. If you accept a spelling suggestion, Cat Scout runs a new search and waits for you to select a plant. Even a single result needs confirmation because similar names can refer to different species.
+
+### A rating needs matching evidence
+
+The [evidence check](src/lib/evidence.ts) compares each plant's identity, stored rating and citation with its [reviewed record](src/lib/plant-reviews.json). A missing or mismatched citation produces **Unknown**, even if the database marks the plant as safe. The same rule keeps unverified plants out of safe alternatives.
+
+### Catalog changes can ship independently of code
+
+The [production export](scripts/workers/README.md) generates a page for each plant. A [scheduled check](.github/workflows/ci.yml) compares the Supabase catalog with the published version every six hours. A change triggers a rebuild. If the data changes again during export, the release stops so the published pages reflect the catalog that passed validation.
+
+## Testing
+
+- **Unit and component tests.** Run `npm run test:run` for Vitest coverage of [search and filters](src/lib/plant-search.test.ts), [evidence conflicts](src/lib/evidence.test.ts) and [catalog loading](src/lib/load-plants.test.ts).
+- **Browser checks.** After [local setup](#local-development), run the commands below in separate terminals. Playwright checks spelling corrections, filtered results, urgent help and profile navigation. Fixtures intercept browser requests only. The server still needs a configured Supabase catalog to render the directory.
+- **Citation audit.** Run `npm run audit:citations` separately with Supabase configured. It checks the catalog and contacts external sources to verify URL health.
+
+```sh
+# Terminal 1
+npm run build
+npm run start -- -H 127.0.0.1 -p 3199
+
+# Terminal 2, once the server is ready
+npm run smoke:deploy -- --base-url=http://127.0.0.1:3199 --local-fixtures
+```
+
+## Local development
+
+Use Node.js 24 as specified in [`.nvmrc`](.nvmrc). Install the locked dependencies with `npm ci`.
+
+Create `.env.local` with the URL and read-only publishable key for a Supabase project containing the Cat Scout catalog. Never use a service role key.
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+```
+
+Run `npm run dev` and open [localhost:3000](http://localhost:3000). To test a production build locally, run `npm run build` followed by `npm run start`.
+
+## Project documentation
+
+[Project overview](context/project-overview.md) · [Requirements](docs/PRD.md) · [Launch tasks](docs/TASKS.md) · [Evidence review](docs/data/evidence-maintenance.md)
 
 ## Repo Commands
 - `npm run dev` -> start local dev server
