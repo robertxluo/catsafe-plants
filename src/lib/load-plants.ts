@@ -47,7 +47,7 @@ async function refreshCatalog(signal?: AbortSignal): Promise<Plant[]> {
   }
 }
 
-export async function loadPlants(requiredId?: string): Promise<Plant[]> {
+export async function loadPlants(requiredId?: string, onRefresh?: (plants: Plant[]) => void): Promise<Plant[]> {
   const fromStorage = catalog === null;
   catalog ??= readCatalog();
 
@@ -71,5 +71,8 @@ export async function loadPlants(requiredId?: string): Promise<Plant[]> {
       window.removeEventListener('pagehide', cancel);
     });
   }
+  // Each view receiving cached rows also needs the result of the shared read.
+  // The request owner handles errors and cancellation. Keep the cache on failure.
+  if (onRefresh && inFlight) void inFlight.then(onRefresh, () => {});
   return catalog;
 }

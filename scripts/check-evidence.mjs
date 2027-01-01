@@ -4,6 +4,27 @@ import { chromium, webkit } from 'playwright';
 import { fixtureCatalog } from './catalog-fixture.mjs';
 
 const base = 'http://127.0.0.1:3147';
+async function checkCitationRefresh(page, state) {
+  const header = page.locator('main header');
+  for (const id of ['spider-plant', 'peruvian-lily']) {
+    await page.goto(base + '/plants/' + id);
+    await header.getByText('Safe for Cats', { exact: true }).waitFor();
+    state.missingCitation = id;
+    state.delay = 300;
+    await page.reload();
+    await header.getByText('Unknown', { exact: true }).waitFor();
+    await header.getByText('Evidence incomplete').waitFor();
+    assert.equal(await header.getByText('Safe for Cats').count(), 0);
+    assert.equal(await page.locator('#evidence time').count(), 0);
+
+    state.missingCitation = null;
+    await page.reload();
+    await header.getByText('Safe for Cats', { exact: true }).waitFor();
+    await page.locator('#evidence time').waitFor();
+    state.delay = 0;
+  }
+}
+
 async function check(engine, mobile) {
   const browser = await engine.launch();
   const page = await browser.newPage({
@@ -29,11 +50,18 @@ async function check(engine, mobile) {
   const fits = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
   try {
-    state.delay = 450;
-    await goto('/plants/golden-pothos?returnTo=private');
-    await page.locator('.animate-skeleton-shimmer').first().waitFor();
+    await checkCitationRefresh(page, state);
+    await page.evaluate(() => localStorage.clear());
+    const loading = Promise.withResolvers();
+    state.hold = loading.promise;
+    try {
+      await goto('/plants/golden-pothos?returnTo=private');
+      await page.locator('main header .animate-skeleton-shimmer:visible').first().waitFor();
+    } finally {
+      state.hold = null;
+      loading.resolve();
+    }
     await visible('Severity unconfirmed');
-    state.delay = 0;
     await fits();
     if (mobile) await button('Next image').tap();
     else await button('Next image').press('Enter');
@@ -65,20 +93,42 @@ async function check(engine, mobile) {
     await page.locator('[aria-label="Go to image 2"][aria-current=true]').waitFor();
     await page.waitForFunction(() => document.activeElement?.textContent === 'Report a correction');
     await page.locator('#evidence a[href="/how-it-works"]').click();
-    await visible('No corrections have been published yet.');
+    const entry = page.locator('#corrections article').filter({ hasText: 'Swamp Sunflower' });
+    await entry.getByText('2026-12-28').waitFor();
+    assert.equal(await entry.count(), 1);
+    assert.match(await entry.innerText(), /cover showed Common Sunflower/);
+    assert.equal(await entry.getByRole('link', { name: 'Source' }).getAttribute('href'), '/plant-photos/credits.html#sunflower');
+    assert.equal(await page.getByText('No corrections have been published yet.').count(), 0);
     await fits();
     await button('Urgent help').click();
     await button('Close urgent help').click();
     await button('Close urgent help').waitFor({ state: 'hidden' });
     await page.goBack({ waitUntil: 'domcontentloaded' });
     await visible('Severity unconfirmed');
-    await goto('/plants/spider-plant');
-    await visible('Evidence incomplete');
-    await visible('Unknown');
+    await goto('/');
+    const input = page.getByRole('combobox');
+    await input.click();
+    for (const [query, name] of [['Ribbon Plant', 'Spider Plant'], ['lily', 'Peruvian Lily']]) {
+      await input.fill(query);
+      const options = page.getByRole('option');
+      await options.filter({ hasText: name }).getByText('Safe for Cats').waitFor();
+      assert(await options.count() > 1);
+      await fits();
+    }
+    await goto('/plants?q=lily&safety=safe_only');
+    const peruvian = button('Open details for Peruvian Lily, Safe for Cats');
+    await peruvian.waitFor();
+    assert.equal(await page.locator('button[aria-label^="Open details for "]').count(), 1);
+    await peruvian.press('Enter');
+    await page.locator('main header').getByText(/May cause stomach upset/).waitFor();
+    await page.goBack({ waitUntil: 'domcontentloaded' });
+    await peruvian.waitFor();
     await goto('/plants/lily');
     await visible('True Lily (Lilium)');
     await visible('Highly Toxic');
     for (const [id, title, label] of [
+      ['spider-plant', 'Spider Plant', 'Safe for Cats'],
+      ['peruvian-lily', 'Peruvian Lily', 'Safe for Cats'],
       ['daylily', 'Daylily', 'Highly Toxic'],
       ['lily-of-the-valley', 'Lily of the Valley', 'Highly Toxic'],
       ['common-sunflower', 'Common Sunflower', 'Safe for Cats'],
@@ -89,6 +139,10 @@ async function check(engine, mobile) {
       await page.getByRole('heading', { name: title, exact: true }).waitFor();
       await page.locator('main header').getByText(label, { exact: true }).waitFor();
       await page.locator('#evidence time').waitFor();
+      if (id === 'spider-plant' || id === 'peruvian-lily') {
+        assert.equal(await page.locator('#evidence time').getAttribute('datetime'), '2026-12-31');
+        await page.locator('#evidence').getByText(id === 'spider-plant' ? /older article/ : /digestive irritation/).waitFor();
+      }
       const gallery = page.getByRole('group', { name: title + ' image carousel' });
       for (let n = 1; n <= 3; n++) {
         if (n > 1) await button('Next image').click();
@@ -100,6 +154,15 @@ async function check(engine, mobile) {
         }
         const file = photos[id][n - 1];
         assert(decodeURIComponent(await image.getAttribute('src')).includes('/plant-photos/' + id + '/' + file));
+      }
+      const correction = page.getByRole('link', { name: 'Published corrections' });
+      if (id === 'common-sunflower') assert.equal(await correction.count(), 0);
+      if (id === 'sunflower') {
+        await correction.press('Enter');
+        await page.waitForURL(base + '/how-it-works#corrections');
+        await entry.getByRole('link', { name: 'Swamp Sunflower' }).press('Enter');
+        await page.waitForURL(base + '/plants/sunflower');
+        await page.getByRole('heading', { name: title, exact: true }).waitFor();
       }
       await fits();
     }
@@ -123,6 +186,7 @@ async function check(engine, mobile) {
     await goto('/plants/rubber-tree');
     await visible('Plant not found.');
     await goto('/plants/no-photo');
+    await visible('Unknown');
     await visible('Evidence incomplete');
     await report.click();
     await dialog.getByRole('combobox').selectOption('Photo');

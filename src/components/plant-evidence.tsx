@@ -41,12 +41,16 @@ function explanation(plant: Plant) {
   if (plant.id === 'lily-of-the-valley') return 'The ASPCA confirms toxicity to cats. The FDA describes a risk of life-threatening changes in heart rhythm.';
   switch (getDisplaySafetyStatus(plant)) {
     case 'unknown':
-      return plant.id === 'spider-plant'
-        ? 'The ASPCA species listing and newer guidance say non-toxic, but an older ASPCA article says otherwise. We’re holding the label until this is resolved.'
-        : 'The ASPCA lists this plant as non-toxic. The FDA describes a risk to cats after large exposures. We’re holding the label while we reconcile the sources.';
+      return 'The available evidence does not support a clear rating for this plant. Use caution.';
     case 'toxic':
       return 'The ASPCA identifies this plant as toxic to cats. The evidence we reviewed doesn’t establish a mild or high rating specifically for cats.';
     case 'non_toxic':
+      if (plant.id === 'spider-plant') {
+        return 'We follow the ASPCA’s species listing and 2026 guide, which classify Spider Plant as non-toxic to cats. An older article called it mildly toxic. Chewing the leaves can still cause stomach upset.';
+      }
+      if (plant.id === 'peruvian-lily') {
+        return 'The ASPCA lists Alstroemeria as non-toxic to cats. The FDA and Pet Poison Helpline describe digestive irritation. Eating a large amount can cause vomiting or diarrhea. Check the botanical name carefully. True lilies (Lilium) and daylilies (Hemerocallis) can cause kidney failure in cats.';
+      }
       return 'The ASPCA lists this botanical identity as non-toxic to cats. This doesn’t apply to every plant with a similar name.';
     case 'mildly_toxic':
       return 'The ASPCA confirms toxicity and its guidance includes cats in the mild rating.';

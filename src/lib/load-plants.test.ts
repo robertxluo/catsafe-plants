@@ -148,6 +148,22 @@ describe('background catalog refresh', () => {
     localStorage.setItem(key, JSON.stringify({ timestamp: Date.now(), plants: catalog }));
   });
 
+  it('updates every cached reader from one refresh, even if the result is empty', async () => {
+    let finish!: (rows: typeof plants) => void;
+    fetchPlants.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const { loadPlants } = await import('./load-plants');
+    const home = vi.fn();
+    const profile = vi.fn();
+    expect(await loadPlants(undefined, home)).toEqual(catalog);
+    expect(await loadPlants(catalog[0].id, profile)).toEqual(catalog);
+    expect(fetchPlants).toHaveBeenCalledTimes(1);
+    expect(home).not.toHaveBeenCalled();
+    finish([]);
+    await vi.waitFor(() => expect(home).toHaveBeenCalledWith([]));
+    expect(profile).toHaveBeenCalledWith([]);
+    expect(localStorage.getItem(key)).toBeNull();
+  });
+
   it.each(['beforeunload', 'pagehide'])('cancels a pending refresh on %s and preserves cached data', async (event) => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
@@ -155,12 +171,14 @@ describe('background catalog refresh', () => {
         signal.addEventListener('abort', () => reject(signal.reason));
       }));
       const { loadPlants } = await import('./load-plants');
-      expect(await loadPlants()).toEqual(catalog);
+      const update = vi.fn();
+      expect(await loadPlants(undefined, update)).toEqual(catalog);
       const signal = fetchPlants.mock.calls[0][0];
       window.dispatchEvent(new Event(event));
       expect(signal.aborted).toBe(true);
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(log).not.toHaveBeenCalled();
+      expect(update).not.toHaveBeenCalled();
       expect(JSON.parse(localStorage.getItem(key)!).plants).toEqual(catalog);
       fetchPlants.mockResolvedValueOnce(plants);
       expect(await loadPlants('uncached')).toEqual(plants);

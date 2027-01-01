@@ -72,7 +72,7 @@ export function DetailView({
     try {
       setIsLoading(true);
       setError(null);
-      const loadedPlants = await loadPlants(plantId);
+      const loadedPlants = await loadPlants(plantId, setPlants);
       setPlants(loadedPlants);
     } catch (err) {
       setPlants([]);
@@ -301,6 +301,12 @@ export function DetailView({
                   View evidence
                 </a>
               </div>
+              {plant.id === 'peruvian-lily' && displaySafetyStatus === 'non_toxic' && (
+                <p className="mt-2 text-sm font-medium text-moss">
+                  May cause stomach upset if eaten. Check for Alstroemeria on the label.
+                  True lilies and daylilies are highly toxic to cats.
+                </p>
+              )}
               {plant.aka_names.length > 0 ? (
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-moss">Also known as</span>

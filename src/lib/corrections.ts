@@ -7,7 +7,15 @@ export interface Correction {
 }
 
 // Only verified, published changes belong here. Reports never feed this list.
-export const corrections: Correction[] = [];
+export const corrections: Correction[] = [
+  {
+    id: 'sunflower',
+    name: 'Swamp Sunflower',
+    published: '2026-12-28',
+    change: 'We replaced the photos on this profile because the cover showed Common Sunflower. The gallery now shows Swamp Sunflower (Helianthus angustifolius).',
+    source: '/plant-photos/credits.html#sunflower',
+  },
+];
 
 export const inbox = 'robertluo.dev@gmail.com';
 export const categories = ['Name or alias', 'Safety or source', 'Photo'] as const;

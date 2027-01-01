@@ -10,15 +10,24 @@ vi.mock('../lib/corrections', async importOriginal => ({
 }));
 
 it('keeps reports private until a verified correction is entered separately', () => {
-  const profile = () => renderToStaticMarkup(<PlantEvidence plant={plants[0]} gallery={[]} index={0} />);
+  const swamp = { id: 'sunflower', name: 'Swamp Sunflower' };
+  const profile = (id: string) => renderToStaticMarkup(
+    <PlantEvidence plant={{ ...plants[0], id }} gallery={[]} index={0} />
+  );
   const history = () => renderToStaticMarkup(<HowItWorks />);
-  const report = makeDraft({ id: plants[0].id, name: 'Lily', category: 'Photo', description: 'private detail', source: '' });
+  const report = makeDraft({ ...swamp, category: 'Photo', description: 'private detail', source: '' });
   expect(report.text).toContain('private detail');
   expect(history()).toContain('No corrections have been published');
-  expect(profile()).not.toContain('#corrections');
-  corrections.push({ id: plants[0].id, name: 'Lily', published: '2026-12-28', change: 'Fixture credit fixed', source: 'https://example.org/credit' });
-  expect(profile()).toContain('/how-it-works#corrections');
-  expect(history()).toContain('Fixture credit fixed');
-  expect(history()).toContain('https://example.org/credit');
-  expect(history()).not.toContain('private detail');
+  expect(profile('sunflower')).not.toContain('#corrections');
+  corrections.push({ ...swamp, published: '2000-01-01', change: 'Fixture credit fixed', source: 'https://example.org/credit' });
+  expect(profile('sunflower')).toContain('/how-it-works#corrections');
+  expect(profile('common-sunflower')).not.toContain('#corrections');
+  const published = history();
+  expect(published).toContain('href="/plants/sunflower"');
+  expect(published).toContain('Swamp Sunflower');
+  expect(published).toContain('2000-01-01');
+  expect(published).not.toContain('No corrections have been published');
+  expect(published).toContain('Fixture credit fixed');
+  expect(published).toContain('https://example.org/credit');
+  expect(published).not.toContain('private detail');
 });

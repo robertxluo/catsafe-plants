@@ -6,7 +6,7 @@ const ids = new Set(routes);
 
 // Share concurrent reads only. A later visit must see corrections and removals.
 let pending: Promise<Plant[]> | undefined;
-export async function loadPlants(_requiredId?: string): Promise<Plant[]> {
+export async function loadPlants(_requiredId?: string, _onRefresh?: (plants: Plant[]) => void): Promise<Plant[]> {
   pending ??= loadPlantsFromSupabase(AbortSignal.timeout(15000))
     .then(plants => {
       // New IDs need their own exported page before we can link to them.

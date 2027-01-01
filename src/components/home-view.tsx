@@ -126,7 +126,7 @@ export function HomeView({ onSelectPlant }: HomeViewProps) {
     try {
       setIsDataLoading(true);
       setError(false);
-      const loadedPlants = await loadPlants();
+      const loadedPlants = await loadPlants(undefined, setPlants);
       setPlants(loadedPlants);
     } catch {
       setPlants([]);

@@ -144,7 +144,7 @@ export function PlantsDirectoryView({ initialPlants }: PlantsDirectoryViewProps)
     try {
       setIsLoading(true);
       setError(null);
-      const loadedPlants = await loadPlants();
+      const loadedPlants = await loadPlants(undefined, setPlants);
       setPlants(loadedPlants);
     } catch (err) {
       setPlants([]);

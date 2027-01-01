@@ -59,7 +59,8 @@
     "name": "Spider Plant",
     "scientific": "Chlorophytum comosum",
     "stored": "non_toxic",
-    "decision": "unknown",
+    "decision": "non_toxic",
+    "reviewedOn": "2026-12-31",
     "aliases": [
       "Anthericum Comosum",
       "Ribbon Plant (Chlorophytum Comosum)",
@@ -591,7 +592,8 @@
     "name": "Peruvian Lily",
     "scientific": "Alstroemeria",
     "stored": "non_toxic",
-    "decision": "unknown",
+    "decision": "non_toxic",
+    "reviewedOn": "2026-12-31",
     "aliases": [
       "Lily of the Incas",
       "Princess Lily"
