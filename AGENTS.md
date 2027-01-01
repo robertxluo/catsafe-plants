@@ -106,57 +106,27 @@ Examples:
 
 ---
 
-## Workflow
-### Phase 1: Discovery
-Use when requirements are unclear.
+## Feature workflow
 
-- Ask one question at a time until requirements are clear enough to build.
-- Challenge assumptions that don’t make sense.
-- Separate must-have now from add-later.
-- If scope is too big, propose a smaller and smarter starting point.
-- Identify user, problem, and success criteria in plain language.
+For features and fixes, use the [local `$feature` skill](.codex/skills/feature/SKILL.md).
+Read each action file as you enter it. The skill defines the lifecycle,
+action boundaries, checkpoints and recovery. Follow the [project rules](context/ai-interaction.md)
+for branching, verification and delivery.
 
-### Phase 2: Planning
-Always do this before coding.
-
-- Propose exactly what we’ll build for the current scope.
-- Explain the approach in plain language.
-- Mark complexity: simple / medium / ambitious.
-- List anything needed: accounts, services, keys, content, decisions.
-- Outline the UX at a high level.
-- Call out risks or unknowns early.
-
-### Phase 3: Building
-Default mode.
-
-- Build in small vertical slices that are usable or visible as soon as possible.
-- Make incremental changes; avoid broad refactors.
-- Explain what you’re doing as you go when helpful.
-- Verify with tests and manual checks.
-- Stop at key decision points.
-
-### Phase 4: Polish
-Definition-of-done quality pass.
-
-- Professional look and feel
-- Edge cases and error handling
-- Responsive where relevant
-- Performance basics
-- Accessibility basics
-- Smooth, coherent UX details
-
-### Phase 5: Handoff
-When requested.
-
-- Deploy if asked.
-- Give clear instructions to run, maintain, and modify.
-- Document so I’m not dependent on this conversation.
-- Suggest smart v2 improvements.
-
----
+Use the [active brief](context/current-feature.md) for scope, progress and
+evidence. Protect paused and unstarted work, respect approval gates and
+preserve unrelated edits. Keep History append-only.
+Stop after the named action unless the user requests more. A general
+implementation request continues through testing and review. Testing or
+review alone never authorizes implementation fixes. Only review may grant
+`Ready to Commit`. Delivery requires explicit authorization.
 
 ## Task Contract
-Before coding, restate:
+
+For new work, identify the user, the problem and the smallest useful scope.
+Ask one question at a time when clarification is needed. Explain complexity,
+UX, dependencies and tradeoffs. Record the following in the brief and reuse
+the approved plan on resume.
 
 - Goal — one sentence
 - Acceptance criteria — 3 to 7 bullets, testable
@@ -171,11 +141,14 @@ If acceptance criteria are unclear:
 
 ---
 
+For a requested handoff, include how to run, maintain and change the
+implementation. Keep possible follow-ups separate from approved scope.
+
 ## Definition of Done
 A task is only done if:
 
 - Acceptance criteria are met
-- Required checks pass, or a clear reason is given why they could not be run
+- Required checks pass. Record blocked checks and keep the feature in progress until they pass
 - Manual verification steps are provided
 - Loading / empty / error states are handled for touched flows
 - UX is coherent with the rest of the product
@@ -234,7 +207,7 @@ Every touched flow should meet this bar:
 ---
 
 ## Validation Rules
-Before finishing a task:
+Follow the project validation rules within the requested action.
 
 - Run the repo’s standard validation commands if they exist
 - Prefer lint + build at minimum for app work
@@ -338,18 +311,3 @@ Use these files for project-specific context:
 - `context/ai-interaction.md` for repo-specific collaboration workflow and guardrails
 
 If feature-specific specs exist under `context/features/`, use them as the most specific source for that feature after `context/current-feature.md`.
-
----
-
-## Respect Repo Workflow
-When `context/ai-interaction.md` defines a workflow, follow it.
-
-Typical examples may include:
-- document the feature first
-- work on a dedicated branch
-- verify in the browser
-- run build before commit
-- ask before committing
-- update `context/current-feature.md` when work starts or completes
-
-Treat those as repo-specific operating rules, not universal assumptions for every project.
