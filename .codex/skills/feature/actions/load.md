@@ -1,15 +1,35 @@
-# Load Action
+# Load the brief
 
-1. Check $ARGUMENTS (after "load"):
-   - If it looks like a filename (single word, no spaces): Look for `context/features/{name}.md` OR `context/fixes/{name}.md`
-   - If it's multiple words: Use as inline feature description, generate goals
-   - If empty: Error - "load" requires a spec filename or feature description
+Resolve the input as an explicit path, a unique spec name using project
+conventions, or an inline description. Clarify missing paths, ambiguous
+matches or absent input. Preserve the original source and distinguish
+confirmed requirements from examples, proposals and assumptions.
 
-2. Update current-feature.md:
-   - Update H1 heading to include feature name (e.g., `# Current Feature: Add Navbar`)
-   - Write goals as bullet points under ## Goals
-   - Write any additional notes/context under ## Notes
-   - Set Status to "Not Started"
-   - Ensure to preserve ## History
+Check existing decisions, affected behavior and dependencies for conflicts.
+Resolve routine details from the project. Ask before finalizing when an
+unresolved choice materially affects behavior, data, scope or acceptance.
+State the decision needed and its consequence.
 
-3. Confirm spec loaded and show the feature summary
+Check the target workspace for active work, including paused and unstarted
+briefs. Never overwrite an occupied file, replace active scope or reset
+progress without explicit authorization. Recheck after switching workspaces.
+
+## What the brief must establish
+
+- Name, source, initial status and the observable outcome for the user.
+- Independent, testable criteria. Identify behavior to preserve, relevant
+  failure cases and explicit exclusions. For a fix, capture the reproduction,
+  actual result and expected result.
+- An ordered plan linking each step to a criterion. Identify prerequisites,
+  approval points and dependencies that can block implementation.
+- How to prove each criterion and what result to expect. Identify the primary
+  workflow, its highest-risk failure paths and which existing tests cover
+  them. Plan for gaps. Separate project checks from delivery requirements.
+- Constraints, assumptions, unresolved issues and the comparison baseline
+  (branch and base revision when applicable).
+
+Keep the brief proportional to the task. Before handing off, confirm it
+reflects the source, every criterion has a way to verify it, checks are
+initially open, and no placeholder or unresolved blocker hides a requirement.
+Preserve prior history. Report the goal, criteria and blockers. Load alone
+changes only the brief.
