@@ -1,34 +1,55 @@
 # Current Feature
 
+<!-- On load, add the feature name to the heading and describe the outcome in one sentence. -->
+
 ## Status
 
-<!-- Not Started | In Progress | Complete -->
+<!-- Not Started | In Progress | Ready to Commit -->
 
 Not Started
 
 ## Goals
 
-<!-- Add goals for the next feature here -->
+<!-- Describe the observable outcome, behavior to preserve and exclusions.
+For a fix, include reproduction steps and actual versus expected behavior. -->
 
 ## Acceptance Criteria
 
-<!-- Add independently testable criteria for the next feature here -->
+<!-- Start unchecked. Give each criterion an ID and an independently testable outcome.
+Example: - [ ] AC1. Describe the expected behavior. -->
 
 ## Plan
 
-<!-- Link the implementation steps to the acceptance criteria -->
+<!-- Number the steps in dependency order and reference criterion IDs.
+Identify prerequisites, approval gates and material risks. -->
 
 ## Verification
 
-- [ ] Run npm run lint
-- [ ] Run npm run test:run
-- [ ] Run npm run build
-- [ ] Run git diff --check and inspect new files
-- [ ] Verify affected flows and relevant failure cases
+<!-- Map checks to criteria. Add regression cases for the main flow and likely failures.
+Record expected and actual results. Check items only with current passing evidence.
+Explain any blocked, skipped or inapplicable checks. -->
+
+- [ ] `npm run lint` passes.
+- [ ] `npm run test:run` passes.
+- [ ] `npm run build` passes.
+- [ ] `git diff --check` passes and all changed and untracked files have been inspected.
+- [ ] Affected workflows and relevant failure and recovery paths are verified.
+- [ ] For affected UI, verify the flow in a real browser at mobile and desktop widths, including keyboard navigation, visible focus, layout overflow, and console errors.
 
 ## Notes
 
-<!-- Add notes, constraints, and links for the next feature here -->
+<!-- Keep one rolling checkpoint that another model can use without the conversation.
+Refresh after each meaningful slice, decision, check or blocker and before stopping.
+Before lengthy work, record the intended action and leave its result pending.
+
+- Source, branch or workspace, and base revision
+- Completed work, remaining criteria and key files inspected
+- Decisions, assumptions and approaches ruled out
+- Verification commands, results and pending checks
+- Blockers, unresolved questions and the exact next step
+
+Replace stale details, preserve valid evidence and omit secrets.
+Record the review verdict and reviewed changes separately from delivery. -->
 
 ## History
 

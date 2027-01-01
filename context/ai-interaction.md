@@ -22,16 +22,18 @@ Resolve a spec name under `context/features/` or `context/fixes/` using
 
 ### Brief format
 
-Only an empty `# Current Feature` heading with no active content is available
-for a new task. Protect named, paused and unstarted work. Preserve comments
-and the entire History section byte-for-byte during active work.
+A brief is idle only when its title is `# Current Feature`, its status is
+`Not Started`, and the remaining sections before History contain only template
+comments and unchecked baseline checks. Protect named, paused and unstarted
+work. Never replace an active brief without explicit authorization.
+On load, use `# Current Feature: <name>` and add a one-sentence outcome.
+Preserve comments and all existing History entries byte-for-byte.
 
 Use the existing sections in order. On load add any missing sections before
 Notes. For an older active brief, retain Goals and Notes and document missing
 criteria, plan and checks from approved scope before resuming implementation.
 Clarify material gaps. Never reset a brief to upgrade its format.
 
-- `# Current Feature: <name>` and a one-sentence outcome
 - `## Status` — Not Started, In Progress or Ready to Commit
 - `## Goals` — observable outcomes and exclusions
 - `## Acceptance Criteria` — unchecked, independently testable items
